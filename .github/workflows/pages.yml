@@ -1,0 +1,56 @@
+name: Deploy to GitHub Pages
+
+# Release pipeline: publishes ONLY the app (MeterMail.html -> index.html).
+# User data (data/, docs/) is gitignored and never included in the Pages artifact.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'MeterMail.html'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Anonymity audit (RULE 0)
+        run: python3 tests/test_anonymity.py
+      # No data in the repo: structural checks run (CSP, menu, help, no JS
+      # exceptions); data-dependent checks are SKIPped.
+      - name: Run tests
+        run: python3 tests/run_tests.py
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare site (only the app, no data)
+        run: |
+          mkdir -p dist
+          cp MeterMail.html dist/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
