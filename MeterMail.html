@@ -10,8 +10,22 @@
     --bg:#f4f6f9; --card:#ffffff; --line:#dde3ea; --text:#1c2733; --muted:#68788c;
     --accent:#1f6feb; --accent-soft:#e7f0fe; --ok:#1a7f37; --ok-soft:#e3f3e8;
     --warn:#9a6700; --warn-soft:#fff3d6; --bad:#b42318; --bad-soft:#fde8e6;
+    --thead:#f0f3f7; --row-hover:#f7fafd; --grouprow:#eef2f7; --grouprow-hover:#e2e9f2;
+    --prob-hard:#fdeceb; --prob-hard-hover:#fbdfdd; --prob-soft:#fff6e0; --prob-soft-hover:#ffefc7;
+    --rownum:#f7f9fb; --drop-hover:#b9c6d6; --link-hover:#1552b0; --orphan-bg:#fff5f4;
+    --dcard-hard:#fff5f4; --dcard-soft:#fffbf0; --ditem-line:#eef1f5; --preview-bg:#f7f9fb;
+  }
+  body.dark{
+    --bg:#0d1117; --card:#161b22; --line:#30363d; --text:#e6edf3; --muted:#8b949e;
+    --accent:#58a6ff; --accent-soft:#121d2f; --ok:#3fb950; --ok-soft:#12261e;
+    --warn:#d29922; --warn-soft:#272115; --bad:#f85149; --bad-soft:#2d1517;
+    --thead:#21262d; --row-hover:#1c2128; --grouprow:#21262d; --grouprow-hover:#2d333b;
+    --prob-hard:#2d1517; --prob-hard-hover:#3a1d1f; --prob-soft:#272115; --prob-soft-hover:#332b1a;
+    --rownum:#1c2128; --drop-hover:#444c56; --link-hover:#79c0ff; --orphan-bg:#2d1517;
+    --dcard-hard:#2d1517; --dcard-soft:#272115; --ditem-line:#21262d; --preview-bg:#1c2128;
   }
   *{box-sizing:border-box}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
   header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px}
@@ -35,7 +49,8 @@
   .status b{color:var(--text)}
   .drop{border:2px dashed transparent;border-radius:10px;transition:.15s}
   .drop.over{border-color:var(--accent);background:var(--accent-soft)}
-  select,input[type=search]{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:13.5px;background:var(--card);color:var(--text)}
+  select,input[type=search],input[type=number],input[type=text],textarea{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:13.5px;background:var(--card);color:var(--text)}
+  input[type=checkbox]{accent-color:var(--accent)}
   input[type=search]{min-width:240px}
   .chips{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0}
   .chip{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 14px;font-size:13px;color:var(--muted)}
@@ -43,13 +58,17 @@
   .chip.ok b{color:var(--ok)} .chip.bad b{color:var(--bad)} .chip.warn b{color:var(--warn)}
   .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 10px}
   .tabs{display:flex;gap:6px;flex-wrap:wrap}
-  .tab{border:1px solid var(--line);background:var(--card);border-radius:7px;padding:7px 13px;font-size:13.5px;cursor:pointer}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:7px;padding:7px 13px;font-size:13.5px;cursor:pointer}
   .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
   .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh}
   table{border-collapse:collapse;width:100%;font-size:13px}
   th,td{border-bottom:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
-  th{position:sticky;top:0;background:#f0f3f7;z-index:1;font-size:12.5px;white-space:nowrap}
-  tbody tr:hover{background:#f7fafd}
+  th{position:sticky;top:0;background:var(--thead);z-index:1;font-size:12.5px;white-space:nowrap}
+  th[data-sort]{cursor:pointer;user-select:none}
+  th[data-sort]:hover{color:var(--accent)}
+  th .sarr{color:var(--accent)}
+  tbody tr:hover{background:var(--row-hover)}
+  mark{background:var(--warn-soft);color:inherit;padding:0 2px;border-radius:3px}
   td.fname{max-width:430px;word-break:break-word}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .badge{display:inline-block;border-radius:20px;padding:2px 9px;font-size:11.5px;white-space:nowrap}
@@ -60,7 +79,7 @@
   .muted{color:var(--muted)}
   .actions{white-space:nowrap}
   .linklike{background:none;border:none;padding:0;color:var(--accent);cursor:pointer;font-size:12.5px;text-align:left;text-decoration:underline;word-break:break-word}
-  .linklike:hover{color:#1552b0}
+  .linklike:hover{color:var(--link-hover)}
   .filelink{margin:0 0 8px}
   .filelink:last-child{margin-bottom:0}
   .filelink .actions{margin-top:3px}
@@ -78,19 +97,19 @@
   #mBody .tablewrap{border:none;border-radius:0;max-height:none}
   #mBody table{font-size:12.5px}
   #mBody td{max-width:340px;word-break:break-word}
-  #mBody td.rownum{color:var(--muted);background:#f7f9fb;font-size:11.5px}
+  #mBody td.rownum{color:var(--muted);background:var(--rownum);font-size:11.5px}
   #detail{padding:16px}
   #detail h3{margin:14px 0 6px;font-size:14px}
   #detail dl{display:grid;grid-template-columns:170px 1fr;gap:4px 12px;margin:0}
   #detail dt{color:var(--muted)} #detail dd{margin:0;word-break:break-word}
   #errbar{position:fixed;left:0;right:0;bottom:0;background:var(--bad);color:#fff;padding:10px 16px;font-size:13px;z-index:99;display:none;white-space:pre-wrap}
   .spinner{padding:40px;text-align:center;color:var(--muted)}
-  tr.grouprow td{background:#eef2f7;font-size:13px;cursor:pointer;border-top:2px solid var(--line)}
-  tr.grouprow:hover td{background:#e2e9f2}
-  tr.problem-hard td{background:#fdeceb}
-  tr.problem-hard:hover td{background:#fbdfdd}
-  tr.problem-soft td{background:#fff6e0}
-  tr.problem-soft:hover td{background:#ffefc7}
+  tr.grouprow td{background:var(--grouprow);font-size:13px;cursor:pointer;border-top:2px solid var(--line)}
+  tr.grouprow:hover td{background:var(--grouprow-hover)}
+  tr.problem-hard td{background:var(--prob-hard)}
+  tr.problem-hard:hover td{background:var(--prob-hard-hover)}
+  tr.problem-soft td{background:var(--prob-soft)}
+  tr.problem-soft:hover td{background:var(--prob-soft-hover)}
   .badge.prob{background:var(--warn-soft);color:var(--warn)}
   /* mail template modal */
   #tplOverlay{position:fixed;inset:0;background:rgba(15,23,32,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}
@@ -99,7 +118,7 @@
   #tplBody{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:4px}
   #tplBody label{font-size:12.5px;color:var(--muted);margin-top:8px}
   #tplBody input[type=text],#tplBody textarea{border:1px solid var(--line);border-radius:7px;padding:8px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;width:100%;color:var(--text)}
-  #tplPreview{background:#f7f9fb;border:1px solid var(--line);border-radius:7px;padding:10px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;margin:0}
+  #tplPreview{background:var(--preview-bg);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;margin:0}
   .testbanner{background:var(--warn-soft);color:var(--warn);border-radius:7px;padding:6px 12px;font-size:13px;margin:0 0 10px}
   /* header and slide-out menu */
   .headrow{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
@@ -120,7 +139,7 @@
   .hero h2{margin:0 0 6px;font-size:23px}
   .hero p{margin:0;color:var(--muted)}
   .dropzone{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:28px 20px;text-align:center;transition:.15s}
-  .dropzone:hover{border-color:#b9c6d6}
+  .dropzone:hover{border-color:var(--drop-hover)}
   .dropzone.over{border-color:var(--accent);background:var(--accent-soft)}
   .dropzone .icon{font-size:36px;line-height:1;margin-bottom:8px}
   .dropzone h2{margin:0 0 6px;font-size:16px}
@@ -143,19 +162,31 @@
   .dashgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
   .dcard{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ok);border-radius:10px;padding:12px 14px;cursor:pointer;transition:.12s}
   .dcard:hover{box-shadow:0 2px 8px rgba(15,23,32,.08)}
-  .dcard.sev-hard{border-left-color:var(--bad);background:#fff5f4}
-  .dcard.sev-soft{border-left-color:var(--warn);background:#fffbf0}
+  .dcard.sev-hard{border-left-color:var(--bad);background:var(--dcard-hard)}
+  .dcard.sev-soft{border-left-color:var(--warn);background:var(--dcard-soft)}
   .dcard h4{margin:0 0 7px;font-size:14px;word-break:break-word}
   .dbadges{display:flex;gap:6px;flex-wrap:wrap}
   .dcount{font-size:12px;color:var(--muted);margin-top:7px}
   .ditems{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px;display:none}
   .dcard.open .ditems{display:block}
-  .ditem{font-size:12.5px;padding:6px 0;border-bottom:1px solid #eef1f5}
+  .ditem{font-size:12.5px;padding:6px 0;border-bottom:1px solid var(--ditem-line)}
   .ditem:last-child{border-bottom:none}
   .ditem .muted{font-size:11.5px}
   #dashOrphans{margin-top:22px}
   #dashOrphans h3{font-size:15px;margin:0 0 8px}
-  .orphan{background:#fff5f4;border:1px solid var(--bad-soft);border-left:6px solid var(--bad);border-radius:9px;padding:9px 12px;margin:6px 0;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .orphan{background:var(--orphan-bg);border:1px solid var(--bad-soft);border-left:6px solid var(--bad);border-radius:9px;padding:9px 12px;margin:6px 0;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .period-alert{background:var(--dcard-hard);border:1px solid var(--bad-soft);border-left:6px solid var(--bad);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:13px}
+  .period-alert h3{margin:0 0 6px;font-size:14px;color:var(--bad)}
+  .period-alert ul{margin:8px 0 0;padding-left:18px}
+  .period-alert li{margin:3px 0}
+  .period-alert.warn{background:var(--dcard-soft);border-color:var(--warn-soft);border-left-color:var(--warn)}
+  .period-alert.warn h3{color:var(--warn)}
+  .appfooter{max-width:1400px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:12px}
+  .assignlist{max-height:52vh;overflow:auto;margin-top:10px}
+  .assignrow{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;font-size:13px;color:var(--text)}
+  .assignrow:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .pv-body{background:var(--preview-bg);border:1px solid var(--line);border-radius:8px;padding:10px;white-space:pre-wrap;font-size:13px;max-height:38vh;overflow:auto;margin:8px 0}
+  .pv-meta{font-size:13px;margin:4px 0;word-break:break-word}
   .helpbar{display:flex;gap:14px;align-items:center;position:sticky;top:0;background:var(--bg);padding:12px 0;z-index:5;border-bottom:1px solid var(--line)}
   .helpbar h2{margin:0;font-size:20px}
   .helpintro{color:var(--muted);font-size:14px;margin:16px 0 6px}
@@ -166,7 +197,7 @@
   .stepbody p{margin:0 0 8px;font-size:13.5px}
   .stepbody ul{margin:6px 0 10px;padding-left:20px;font-size:13.5px}
   .stepbody li{margin:5px 0}
-  .stepbody svg{width:100%;max-width:660px;height:auto;display:block;margin:12px auto 4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px}
+  .stepbody svg{width:100%;max-width:660px;height:auto;display:block;margin:12px auto 4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
   #helpFab{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;border:none;background:var(--accent);color:#fff;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(15,23,32,.25);z-index:40}
   #helpFab:hover{filter:brightness(1.1)}
   @media (max-width:700px){ main{padding:12px} td.fname{max-width:240px} .help-step{gap:10px} .stepnum{flex-basis:30px;height:30px;font-size:15px} }
@@ -255,7 +286,7 @@
       <div class="chip warn"><b id="stNoFile">0</b>строк реестра без файла</div>
       <div class="chip bad" id="chipNoFileMail" style="cursor:pointer" title="Строки реестра с адресами получателей, для которых нет файла в архиве. Нажмите, чтобы открыть список."><b id="stNoFileMail">0</b>нет файла для отправки<div class="muted" id="stNoFileMailSub" style="font-size:11px"></div></div>
       <div class="chip warn"><b id="stMulti">0</b>неоднозначных</div>
-      <div class="chip"><b id="stPeriod" style="font-size:14px">—</b>период из имён файлов</div>
+      <div class="chip" id="chipPeriod"><b id="stPeriod" style="font-size:14px">—</b>период из имён файлов<div class="muted" id="stPeriodSub" style="font-size:11px"></div></div>
     </div>
   </section>
 
@@ -295,6 +326,8 @@
       <h2>Дашборд проблем по потребителям</h2>
     </div>
     <p class="helpintro">Кто что должен получить и где проблемы. <b style="color:var(--bad)">Красное</b> — требует действий (нет файла для отправки, нет адресов, файл без пары). <b style="color:var(--warn)">Жёлтое</b> — комментарии и пометки из реестра (любые, текст показывается как есть). Нажмите на карточку потребителя, чтобы раскрыть точки.</p>
+    <div id="dashPeriodIssue"></div>
+    <div id="dashHealth"></div>
     <div class="chips" id="dashChips"></div>
     <div class="toolbar">
       <select id="dashFilter">
@@ -306,6 +339,7 @@
       </select>
       <input type="search" id="dashSearch" placeholder="Поиск потребителя…">
       <span class="muted" id="dashCount"></span>
+      <button class="btn" id="dashExport">Экспорт проблем (CSV)</button>
     </div>
     <div class="dashgrid" id="dashCards"></div>
     <div id="dashOrphans"></div>
@@ -394,6 +428,7 @@
         <h3>Контроль: всем ли получателям хватит файлов</h3>
         <p>Для каждой строки реестра проверяется наличие файла. Если адреса получателей указаны (сбыт, потребитель, <b>почта участка</b>, доп. адреса), а файла нет — строка подсвечивается <b>красным</b> с бейджем «нет файла для отправки», а в сводке появляется кликабельная плашка с количеством. <b>Жёлтым</b> — любые комментарии и пометки из реестра: приложение находит их автоматически, без словаря, и показывает текст как есть (в бейдже — при наведении, в карточке и дашборде — полностью). Фильтры вкладки: «с адресами получателей» и «без пометок» — строки без пометок требуют разбора в первую очередь.</p>
         <p>Все проблемы сразу видны на отдельной странице <b>«🚨 Дашборд проблем»</b> в меню: карточки потребителей с красными/жёлтыми индикаторами, счётчики и раскрывающиеся списки точек. Красные карточки сверху — это проблемные люди, требующие действий.</p>
+        <p>Если в папке архива смешаны файлы разных периодов (месяцев), плашка периода в сводке становится красной, а на дашборде появляется предупреждение со списком периодов и количеством файлов.</p>
         <svg viewBox="0 0 640 205" role="img" aria-label="Пример подсветки проблемных строк">
           <rect x="380" y="8" width="250" height="30" rx="8" fill="#fde8e6" stroke="#b42318"/>
           <text x="505" y="28" text-anchor="middle" font-size="12" font-weight="bold" fill="#b42318">N · нет файла для отправки</text>
@@ -427,6 +462,7 @@
       <div class="stepbody">
         <h3>Просмотр файлов и карточка строки</h3>
         <p><b>Просмотр</b> открывает любой Excel прямо в приложении: все листы, все ячейки, даты в нормальном виде — ничего не нужно устанавливать. <b>Оригинал</b> сохраняет файл байт-в-байт для открытия в Excel (браузер не умеет сам запускать программы). <b>Карточка</b> показывает все поля строки реестра: адрес, прибор, коэффициенты, договор, получателей, пометки и связанные файлы.</p>
+        <p>В таблицах пар и реестра есть кнопки <b>«Назначить»</b> (ручная привязка файла к строке реестра, если файл без пары или совпадений несколько; сброс — кнопкой «Сброс») и <b>«Исключить»</b> (строка не попадает в письма и ZIP; повторное нажатие «Вернуть» возвращает её). Оба выбора запоминаются в браузере.</p>
         <svg viewBox="0 0 640 200" role="img" aria-label="Встроенный просмотр Excel">
           <rect x="60" y="12" width="520" height="176" rx="10" fill="#fff" stroke="#dde3ea"/>
           <rect x="60" y="12" width="520" height="34" rx="10" fill="#f0f3f7"/>
@@ -463,7 +499,7 @@
       <div class="stepnum">6</div>
       <div class="stepbody">
         <h3>Готовые письма</h3>
-        <p>Кнопка <b>«Письмо»</b> у пары или у группы (вкладка «Письма по потребителям») сохраняет файл <b>.eml</b> с получателями из реестра, темой и текстом из шаблона и нужными XLSX во вложении. Общие получатели — одно письмо со всеми файлами. Месяц и период подставляются из имён файлов.</p>
+        <p>Кнопка <b>«Письмо»</b> у пары или у группы (вкладка «Письма по потребителям») сохраняет файл <b>.eml</b> с получателями из реестра, темой и текстом из шаблона и нужными XLSX во вложении. Одинаковый набор получателей — одно письмо со всеми файлами. Месяц и период подставляются из имён файлов. Письма не формируются для файлов без адресов и для неоднозначных пар (несколько совпадений в реестре).</p>
         <ul>
           <li><b>Шаблон письма…</b> — редактируемые тема/текст/отправитель с подстановками ({абонент}, {месяц}, {год}, {период}, {файлы}, {почта_участка}…). Сохраняется в браузере; «Сбросить к стандартному» вернёт исходный.</li>
           <li><b>Тестовый режим</b> — все письма уходят только на test (адрес можно поменять). Исходные получатели сохраняются в заголовке X-Original-To.</li>
@@ -506,7 +542,7 @@
       <div class="stepnum">7</div>
       <div class="stepbody">
         <h3>Меню и обновление без перезагрузки</h3>
-        <p>В шапке — название <b>«MeterMail „реестр“ — „папка“»</b> и кнопка <b>«Меню ☰»</b> справа. По ней справа выезжает панель с пунктами: <b>«🏠 Стартовая страница»</b> (выбор/смена источников), <b>«📋 Основная таблица»</b> (вернуться к таблице), <b>«🚨 Дашборд проблем»</b>, <b>«📖 Инструкция»</b> и <b>«⟳ Обновить»</b>. «Обновить» перечитывает реестр и файлы <b>без повторного выбора</b> — например, если вы дописали адреса в Excel или добавили файлы в папку. В Chrome/Edge новые файлы папки подхватываются автоматически; в Firefox/Safari обновляется содержимое реестра и уже загруженных файлов, а для добавления новых файлов папку можно перетащить ещё раз.</p>
+        <p>В шапке — название <b>«MeterMail „реестр“ — „папка“»</b> и кнопка <b>«Меню ☰»</b> справа. По ней справа выезжает панель с пунктами: <b>«🏠 Стартовая страница»</b> (выбор/смена источников), <b>«📋 Основная таблица»</b> (вернуться к таблице), <b>«🚨 Дашборд проблем»</b>, <b>«📖 Инструкция»</b> и <b>«⟳ Обновить»</b>, а также переключатель светлой/тёмной темы (по умолчанию — как в системе). На дашборде есть предупреждения о смешанных периодах и проблемах реестра (дубли серийных номеров, тестовые адреса, текст вместо email), а кнопка «Экспорт проблем (CSV)» сохраняет список проблемных точек. «Обновить» перечитывает реестр и файлы <b>без повторного выбора</b> — например, если вы дописали адреса в Excel или добавили файлы в папку. В Chrome/Edge новые файлы папки подхватываются автоматически; в Firefox/Safari обновляется содержимое реестра и уже загруженных файлов, а для добавления новых файлов папку можно перетащить ещё раз.</p>
         <svg viewBox="0 0 640 262" role="img" aria-label="Шапка и выдвижное меню">
           <rect x="10" y="15" width="620" height="42" rx="9" fill="#fff" stroke="#dde3ea"/>
           <text x="26" y="41" font-size="12.5" font-weight="bold" fill="#1c2733">MeterMail «реестр.xlsx» — «archive»</text>
@@ -555,8 +591,9 @@
     </div>
   </section>
 </main>
+<footer class="appfooter">MeterMail · версия <span id="appVer"></span> · работает локально, без сети</footer>
 
-<div id="overlay" style="display:none">
+<div id="overlay" style="display:none" role="dialog" aria-modal="true" aria-label="Просмотр файла">
   <div id="modal">
     <div id="mHead">
       <div id="mTitle"></div>
@@ -567,7 +604,7 @@
     <div id="mBody"></div>
   </div>
 </div>
-<div id="tplOverlay" style="display:none">
+<div id="tplOverlay" style="display:none" role="dialog" aria-modal="true" aria-label="Шаблон письма">
   <div id="modal2">
     <div id="mHead2">
       <div style="font-weight:600;flex:1">Шаблон письма</div>
@@ -589,7 +626,7 @@
   </div>
 </div>
 <div id="drawerOverlay"></div>
-<aside id="drawer">
+<aside id="drawer" aria-label="Меню">
   <div class="drawer-head">
     <span>Меню</span>
     <button class="btn small" id="drawerClose">✕</button>
@@ -599,14 +636,16 @@
   <button class="drawer-item" id="miDash">🚨 Дашборд проблем</button>
   <button class="drawer-item" id="miHelp">📖 Инструкция</button>
   <button class="drawer-item" id="miRefresh">⟳ Обновить</button>
+  <div style="padding:4px 0"><button class="btn small" id="themeBtn" style="width:100%">🌙 Тёмная тема</button></div>
   <div class="drawer-note">«Обновить» перечитывает реестр и файлы без повторного выбора. Новые файлы в папке подхватываются автоматически в Chrome/Edge.</div>
 </aside>
 <button id="helpFab" title="Инструкция по шагам">?</button>
-<div id="errbar"></div>
+<div id="errbar" role="alert"></div>
 <noscript><p style="padding:20px">Для работы приложения нужен включённый JavaScript.</p></noscript>
 
 <script id="core">
 /* ================= Core: ZIP, XLSX, registry, matching. No DOM. ================= */
+var APP_VERSION='1.1.0';
 
 /* --- minimal XML parser (xlsx is machine-generated XML: no DTD, only standard entities) --- */
 function xmlParse(text){
@@ -626,11 +665,15 @@ function xmlParse(text){
     var lt=text.indexOf('<',i);
     if(lt<0){ stack[stack.length-1].text+=decode(text.slice(i)); break; }
     if(lt>i) stack[stack.length-1].text+=decode(text.slice(i,lt));
-    if(text.startsWith('<?',lt)){ i=text.indexOf('?>',lt)+2; continue; }
-    if(text.startsWith('<!--',lt)){ i=text.indexOf('-->',lt)+3; continue; }
-    if(text.startsWith('<![CDATA[',lt)){ var e=text.indexOf(']]>',lt); stack[stack.length-1].text+=text.slice(lt+9,e); i=e+3; continue; }
-    if(text.startsWith('<!',lt)){ i=text.indexOf('>',lt)+1; continue; }
-    if(text.startsWith('</',lt)){ i=text.indexOf('>',lt)+1; if(stack.length>1) stack.pop(); continue; }
+    if(text.startsWith('<?',lt)){ var pi=text.indexOf('?>',lt); if(pi<0) break; i=pi+2; continue; }
+    if(text.startsWith('<!--',lt)){ var ci=text.indexOf('-->',lt); if(ci<0) break; i=ci+3; continue; }
+    if(text.startsWith('<![CDATA[',lt)){
+      var e=text.indexOf(']]>',lt);
+      if(e<0){ stack[stack.length-1].text+=text.slice(lt+9); break; }
+      stack[stack.length-1].text+=text.slice(lt+9,e); i=e+3; continue;
+    }
+    if(text.startsWith('<!',lt)){ var di=text.indexOf('>',lt); if(di<0) break; i=di+1; continue; }
+    if(text.startsWith('</',lt)){ var cl=text.indexOf('>',lt); if(cl<0) break; i=cl+1; if(stack.length>1) stack.pop(); continue; }
     var j=lt+1;
     while(j<n && /[\w:.-]/.test(text.charAt(j))) j++;
     var node={tag:text.slice(lt+1,j),attrs:{},children:[],text:'',self:false};
@@ -647,15 +690,18 @@ function xmlParse(text){
         k++;
         while(k<n && /\s/.test(text.charAt(k))) k++;
         var q=text.charAt(k);
-        if(q==='"'||q==="'"){ var e2=text.indexOf(q,k+1); val=decode(text.slice(k+1,e2)); k=e2+1; }
-        else { var e3=k; while(e3<n && !/[\s>]/.test(text.charAt(e3))) e3++; val=decode(text.slice(k,e3)); k=e3; }
+        if(q==='"'||q==="'"){
+          var e2=text.indexOf(q,k+1);
+          if(e2<0){ val=decode(text.slice(k+1)); k=n; }
+          else { val=decode(text.slice(k+1,e2)); k=e2+1; }
+        } else { var e3=k; while(e3<n && !/[\s>]/.test(text.charAt(e3))) e3++; val=decode(text.slice(k,e3)); k=e3; }
       }
       if(aname) node.attrs[aname]=val;
       j=k;
     }
     stack[stack.length-1].children.push(node);
     if(!node.self) stack.push(node);
-    i=j;
+    i=j>lt?j:lt+1;
   }
   return root;
 }
@@ -893,12 +939,21 @@ function fmtCell(v){
   if(typeof v==='number') return String(v);
   return String(v).trim();
 }
+/* Header comparison keeps punctuation such as "№" that norm() intentionally drops. */
+function headerNorm(s){
+  return String(s==null?'':s).replace(/\u0306/g,'').replace(/ё/g,'е').replace(/й/g,'и')
+    .toLowerCase().replace(/\s+/g,' ').trim();
+}
+function headerMatches(raw, normRaw, label){
+  var hn=headerNorm(raw), ln=headerNorm(label);
+  return (!!normRaw && norm(label)===normRaw) || (!!hn && hn===ln);
+}
 function buildRegistry(sheets, preferredName){
   var best=null;
   for(var i=0;i<sheets.length;i++){
     var sh=sheets[i], score=0;
     if(preferredName && sh.name===preferredName) score+=1000;
-    var head=sh.rows.slice(0,6);
+    var head=sh.rows.slice(0,15);
     for(var r=0;r<head.length;r++){
       var row=head[r]||[];
       for(var c=0;c<row.length;c++){
@@ -914,16 +969,16 @@ function buildRegistry(sheets, preferredName){
   if(!best) throw new Error('В реестре не найдено ни одного листа.');
   var sheet=best.sh;
   var colOf={}, extraCols=[], mapped=new Set(), maxHeadRow=0;
-  var head=sheet.rows.slice(0,6);
+  var head=sheet.rows.slice(0,15);
   for(var hr=0;hr<head.length;hr++){
     var hrow=head[hr]||[];
     for(var hc=0;hc<hrow.length;hc++){
-      var ht=norm(hrow[hc]);
-      if(!ht) continue;
+      var rawHead=hrow[hc], ht=norm(rawHead), hk=headerNorm(rawHead);
+      if(!ht && !hk) continue;
       for(var f=0;f<REG_FIELDS.length;f++){
         var key=REG_FIELDS[f][0], labels=REG_FIELDS[f][1];
         var match=false;
-        for(var l=0;l<labels.length;l++) if(norm(labels[l])===ht){ match=true; break; }
+        for(var l=0;l<labels.length;l++) if(headerMatches(rawHead,ht,labels[l])){ match=true; break; }
         if(match){
           if(key==='extra'){ if(extraCols.indexOf(hc)<0) extraCols.push(hc); }
           else if(colOf[key]===undefined) colOf[key]=hc;
@@ -934,7 +989,7 @@ function buildRegistry(sheets, preferredName){
     }
   }
   if(colOf.fname===undefined && colOf.serial===undefined)
-    throw new Error('На листе «'+sheet.name+'» не найдены колонки «название файла» / «Серийный номер». Выберите другой лист.');
+    throw new Error('На листе «'+sheet.name+'» не найдены колонки «название файла» / «Серийный номер» в первых 15 строках. Выберите другой лист или проверьте шапку таблицы.');
   var rows=[];
   for(var ri=maxHeadRow+1;ri<sheet.rows.length;ri++){
     var cells=sheet.rows[ri]||[];
@@ -963,6 +1018,11 @@ function buildRegistry(sheets, preferredName){
 }
 
 /* --- pairwise matching --- */
+function hitName(x,y){
+  if(!x||!y) return false;
+  if(Math.min(x.length,y.length)<8) return false;
+  return (' '+x+' ').indexOf(' '+y+' ')>=0 || (' '+y+' ').indexOf(' '+x+' ')>=0;
+}
 function matchAll(fileNames, rows){
   var idx=new Map();
   for(var i=0;i<rows.length;i++){
@@ -973,6 +1033,9 @@ function matchAll(fileNames, rows){
       idx.get(ser).push(row);
     }
   }
+  var labelIndex=rows.map(function(row){
+    return {row:row,rl:norm(rowLabel(row.fname)),rf:norm(row.fname)};
+  });
   var pairs=[];
   for(var f=0;f<fileNames.length;f++){
     var name=fileNames[f];
@@ -986,17 +1049,11 @@ function matchAll(fileNames, rows){
     }
     if(!cands.length){
       var fl=norm(fileLabel(base)), fb=norm(base);
-      for(var r=0;r<rows.length;r++){
-        var row=rows[r];
-        var rl=norm(rowLabel(row.fname)), rf=norm(row.fname);
+      for(var r=0;r<labelIndex.length;r++){
+        var li=labelIndex[r], row=li.row, rl=li.rl, rf=li.rf;
         if(!rl && !rf) continue;
         if((fl && rl && fl===rl)||(fb && rf && fb===rf)){ add(row,'название (точно)'); continue; }
-        function hit(x,y){
-          if(!x||!y) return false;
-          if(Math.min(x.length,y.length)<8) return false;
-          return (' '+x+' ').indexOf(' '+y+' ')>=0 || (' '+y+' ').indexOf(' '+x+' ')>=0;
-        }
-        if(hit(fl,rl)||hit(fb,rf)) add(row,'название (частично)');
+        if(hitName(fl,rl)||hitName(fb,rf)) add(row,'название (частично)');
       }
     }
     pairs.push({name:name, base:base, candidates:cands});
@@ -1009,6 +1066,27 @@ function matchAll(fileNames, rows){
     multi:pairs.filter(function(p){ return p.candidates.length>1; }),
     rowsWithoutFile:rows.filter(function(r){ return !matchedRows.has(r.r); })
   };
+}
+/* Manual pair overrides: map file name -> {r: registry row number}.
+   Recomputes unmatched files, ambiguous pairs and rows without a file. */
+function applyOverrides(res, rows, overrides){
+  if(!res||!overrides) return res;
+  var byR=new Map();
+  rows.forEach(function(r){ byR.set(r.r,r); });
+  res.pairs.forEach(function(p){
+    var ov=overrides[p.name];
+    if(!ov) return;
+    var row=byR.get(ov.r);
+    if(!row) return;
+    p.candidates=[{row:row,method:'вручную'}];
+    p.override=true;
+  });
+  var matchedRows=new Set();
+  res.pairs.forEach(function(p){ p.candidates.forEach(function(c){ matchedRows.add(c.row.r); }); });
+  res.unmatchedFiles=res.pairs.filter(function(p){ return !p.candidates.length; });
+  res.multi=res.pairs.filter(function(p){ return p.candidates.length>1; });
+  res.rowsWithoutFile=rows.filter(function(r){ return !matchedRows.has(r.r); });
+  return res;
 }
 
 /* ================= Mail: templates, .eml, ZIP, problems ================= */
@@ -1045,6 +1123,30 @@ function periodInfo(name){
   function p(x){ return String(x).padStart(2,'0'); }
   return {month:MONTHS_RU[mo-1]||'',year:String(y),period:p(d)+'.'+p(mo)+'.'+y+'–'+p(d2)+'.'+p(mo2)+'.'+y2};
 }
+/* Period key from the file-name suffix: YYYY-MM-DD_DD-DD; empty when unrecognized. */
+function periodKey(name){
+  var m=String(name||'').match(/_(\d{4})-(\d{2})-(\d{2})[_-](\d{2})-(\d{2})\.xlsx$/i);
+  return m ? m[1]+'-'+m[2]+'-'+m[3]+'_'+m[4]+'-'+m[5] : '';
+}
+/* Summarize periods across archive file names.
+   mixed=true means files of more than one period are in the folder (must not happen). */
+function summarizePeriods(names){
+  var map={};
+  (names||[]).forEach(function(n){
+    var k=periodKey(n);
+    if(!map[k]) map[k]={key:k,count:0,unknown:!k};
+    map[k].count++;
+  });
+  var list=Object.keys(map).map(function(k){ return map[k]; });
+  list.sort(function(a,b){
+    if(a.unknown!==b.unknown) return a.unknown?1:-1;
+    return a.key<b.key?-1:(a.key>b.key?1:0);
+  });
+  var known=list.filter(function(x){ return !x.unknown; }).map(function(x){ return x.key; });
+  var unknown=map['']||null;
+  return {list:list,known:known,mixed:known.length>1,
+          unknownCount:unknown?unknown.count:0,total:(names||[]).length};
+}
 function renderTemplate(tpl,ctx){
   return String(tpl).replace(/\{([а-яa-z_]+)\}/gi,function(m,k){
     var key=k.toLowerCase();
@@ -1056,11 +1158,36 @@ function u8ToB64(u8){
   for(var i=0;i<u8.length;i+=chunk) s+=String.fromCharCode.apply(null,u8.subarray(i,i+chunk));
   return btoa(s);
 }
-function b64wrap(s){ return s.replace(/.{76}/g,'$&\r\n'); }
+function b64wrap(s){ return (String(s).match(/.{1,76}/g)||[]).join('\r\n'); }
+/* Split text into UTF-8 byte-bounded chunks without cutting surrogate pairs.
+   45 bytes fit an RFC 2047 encoded-word (75 chars including the wrapper). */
+function utf8Chunks(s,maxBytes){
+  var out=[],cur='',bytes=0;
+  Array.from(String(s==null?'':s)).forEach(function(ch){
+    var n=new TextEncoder().encode(ch).length;
+    if(bytes+n>maxBytes && cur){ out.push(cur); cur=''; bytes=0; }
+    cur+=ch; bytes+=n;
+  });
+  if(cur) out.push(cur);
+  return out;
+}
 function encWord(s){
-  var chunks=[];
-  for(var i=0;i<s.length;i+=24) chunks.push(s.slice(i,i+24));
-  return chunks.map(function(c){ return '=?UTF-8?B?'+u8ToB64(new TextEncoder().encode(c))+'?='; }).join('\r\n ');
+  return utf8Chunks(s,45).map(function(c){
+    return '=?UTF-8?B?'+u8ToB64(new TextEncoder().encode(c))+'?=';
+  }).join('\r\n ');
+}
+/* Fold an address-list header at 78 chars without breaking encoded words. */
+function foldHeader(name,value){
+  var text=String(value==null?'':value).replace(/[\r\n]+/g,' ');
+  var tokens=text.split(/,\s*/), lines=[], cur=name+': ';
+  for(var i=0;i<tokens.length;i++){
+    var add=tokens[i]+(i<tokens.length-1?', ':'');
+    if(cur.length+add.length>78 && cur.length>name.length+2){
+      lines.push(cur.replace(/\s+$/,'')); cur=' '+add;
+    } else cur+=add;
+  }
+  lines.push(cur.replace(/\s+$/,''));
+  return lines.join('\r\n');
 }
 var TRANSLIT={'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya','№':'N','«':'','»':''};
 function asciiFallback(name){
@@ -1087,13 +1214,14 @@ function buildEml(opts){
   var B='----=_Profiles_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   var h=[];
   if(opts.from){
-    var fm=String(opts.from).match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
-    h.push('From: '+(fm?((fm[1]?encWord(fm[1])+' ':'')+'<'+fm[2]+'>'):opts.from));
+    var fromClean=String(opts.from).replace(/[\r\n]+/g,' ').trim();
+    var fm=fromClean.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+    h.push('From: '+(fm?((fm[1]?encWord(fm[1])+' ':'')+'<'+fm[2]+'>'):fromClean));
   }
-  if(opts.to && opts.to.length) h.push('To: '+opts.to.join(', '));
+  if(opts.to && opts.to.length) h.push(foldHeader('To',opts.to.join(', ')));
   if(opts.testMode){
     h.push('X-Test-Mode: true');
-    if(opts.originalTo && opts.originalTo.length) h.push('X-Original-To: '+opts.originalTo.join(', '));
+    if(opts.originalTo && opts.originalTo.length) h.push(foldHeader('X-Original-To',opts.originalTo.join(', ')));
   }
   h.push('Subject: '+encWord(opts.subject));
   h.push('Date: '+rfc2822Date(new Date()));
@@ -1209,6 +1337,53 @@ function commentProblems(row, hasMatchedFile){
     return {label:'пометки из реестра', hard:false, comment:true, text:t};
   });
 }
+/* Address sanity: test/tutorial domains are suspicious in a production registry. */
+function isSuspiciousEmail(e){
+  var s=String(e||'').toLowerCase(), at=s.lastIndexOf('@');
+  if(at<1) return false;
+  var local=s.slice(0,at), dom=s.slice(at+1);
+  if(/^test([+._-]|$)/.test(local)) return true;
+  if(/^test(\.|$)/.test(dom)) return true;
+  return /^(example\.(com|org|net|ru)|localhost)$/.test(dom);
+}
+/* Registry-wide checks shown on the dashboard (no user-specific vocabulary). */
+function registryHealth(rows){
+  var serialMap={};
+  (rows||[]).forEach(function(r){
+    (r.serials||[]).forEach(function(s){
+      if(!serialMap[s]) serialMap[s]=[];
+      if(serialMap[s].indexOf(r)<0) serialMap[s].push(r);
+    });
+  });
+  var duplicates=[];
+  Object.keys(serialMap).forEach(function(s){
+    if(serialMap[s].length>1) duplicates.push({serial:s,rows:serialMap[s]});
+  });
+  duplicates.sort(function(a,b){ return a.serial.localeCompare(b.serial); });
+  var suspMap={}, badAddresses=[];
+  (rows||[]).forEach(function(r){
+    var fields=[['Сбыт',r.sbyt],['Потребитель',r.consumer],['Почта участка',r.uchmail]];
+    (r.extras||[]).forEach(function(x){ fields.push(['Доп. адрес',x]); });
+    fields.forEach(function(pair){
+      var raw=String(pair[1]||'').trim();
+      if(!raw) return;
+      var em=extractEmails(raw);
+      if(!em.length){
+        if(pair[0]!=='Доп. адрес') badAddresses.push({row:r,field:pair[0],value:raw});
+        return;
+      }
+      em.forEach(function(e){
+        if(!isSuspiciousEmail(e)) return;
+        var k=e.toLowerCase();
+        if(!suspMap[k]) suspMap[k]={email:e,rows:[]};
+        if(suspMap[k].rows.indexOf(r)<0) suspMap[k].rows.push(r);
+      });
+    });
+  });
+  var suspicious=Object.keys(suspMap).map(function(k){ return suspMap[k]; });
+  suspicious.sort(function(a,b){ return a.email.localeCompare(b.email); });
+  return {duplicates:duplicates,suspicious:suspicious,badAddresses:badAddresses};
+}
 </script>
 
 <script>
@@ -1216,8 +1391,9 @@ function commentProblems(row, hasMatchedFile){
 (function(){
   'use strict';
   var $=function(id){ return document.getElementById(id); };
-  var state={ files:[], regFile:null, workbook:null, registry:null, result:null, tab:'registry', search:'', method:'',
-              groupBy:'', onlyProblems:false, collapsed:{}, mailGroupBy:'recipients', nofileFilter:'', dirLabel:'' };
+  var state={ files:[], regFile:null, workbook:null, registry:null, result:null, periods:null, tab:'registry', search:'', method:'',
+              groupBy:'', onlyProblems:false, collapsed:{}, mailGroupBy:'recipients', nofileFilter:'', dirLabel:'',
+              overrides:loadOverrides(), excluded:loadExcluded() };
   var dirHandle=null, regHandle=null, savedHandles={dir:null,reg:null};
 
   window.onerror=function(msg,src,line){
@@ -1243,16 +1419,47 @@ function commentProblems(row, hasMatchedFile){
     return '<span class="badge name">'+esc(method)+'</span>';
   }
   function byName(a,b){ return a.name.localeCompare(b.name,'ru'); }
+  function fmtSize(b){
+    if(!b) return '0 КБ';
+    if(b>=1048576) return (b/1048576).toFixed(1)+' МБ';
+    return Math.max(1,Math.round(b/1024))+' КБ';
+  }
+  var OVERRIDES_KEY='meterMailOverrides.v1', EXCLUDED_KEY='meterMailExcluded.v1';
+  function loadOverrides(){
+    try{ var o=JSON.parse(localStorage.getItem(OVERRIDES_KEY)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; }
+  }
+  function saveOverrides(){
+    try{ localStorage.setItem(OVERRIDES_KEY,JSON.stringify(state.overrides)); }catch(e){}
+  }
+  function loadExcluded(){
+    try{ var o=JSON.parse(localStorage.getItem(EXCLUDED_KEY)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; }
+  }
+  function saveExcluded(){
+    try{ localStorage.setItem(EXCLUDED_KEY,JSON.stringify(state.excluded)); }catch(e){}
+  }
+  function rowKey(r){ return r.r+'|'+norm(r.fname)+'|'+norm(r.abonent); }
+  function isExcluded(r){ return !!(r && state.excluded[rowKey(r)]); }
+  function toggleExclude(r){
+    if(!r) return;
+    var k=rowKey(r);
+    if(state.excluded[k]) delete state.excluded[k]; else state.excluded[k]=true;
+    saveExcluded();
+  }
   function showError(e){
     var bar=$('errbar');
     bar.style.display='block';
     bar.textContent='Ошибка: '+(e&&e.message?e.message:e);
     setTimeout(function(){ bar.style.display='none'; },8000);
   }
+  window.addEventListener('unhandledrejection',function(ev){
+    showError(ev&&ev.reason?ev.reason:ev);
+  });
 
   /* ================= Sources: picking, menu, refresh ================= */
   var toastEl=document.createElement('div');
   toastEl.id='toast';
+  toastEl.setAttribute('role','status');
+  toastEl.setAttribute('aria-live','polite');
   document.body.appendChild(toastEl);
   var toastTimer=null;
   function toast(msg){
@@ -1285,11 +1492,16 @@ function commentProblems(row, hasMatchedFile){
     $('mailControls').style.display=loaded?'block':'none';
     updateTitle();
   }
-  async function filesFromDirHandle(dir){
+  async function filesFromDirHandle(dir,depth){
+    depth=depth||0;
     var out=[];
+    if(depth>10) return out;
     for await (var entry of dir.values()){
       if(entry.kind==='file' && /\.xlsx$/i.test(entry.name) && entry.name.indexOf('~$')!==0){
         try{ out.push(await entry.getFile()); }catch(e){}
+      } else if(entry.kind==='directory'){
+        var sub=await filesFromDirHandle(entry,depth+1);
+        for(var i=0;i<sub.length;i++) out.push(sub[i]);
       }
     }
     out.sort(byName);
@@ -1302,7 +1514,9 @@ function commentProblems(row, hasMatchedFile){
         dirHandle=h; saveHandle('dir',h);
         var fl=await filesFromDirHandle(h);
         setFiles(fl,h.name);
-      }catch(e){ if(e&&e.name!=='AbortError') showError(e); }
+      }catch(e){
+        if(e&&e.name!=='AbortError'){ showError(e); $('dirInput').click(); }
+      }
     } else { $('dirInput').click(); }
   }
   async function pickReg(){
@@ -1315,7 +1529,9 @@ function commentProblems(row, hasMatchedFile){
         regHandle=hs[0]; saveHandle('reg',regHandle);
         var f=await regHandle.getFile();
         await loadRegistry(f);
-      }catch(e){ if(e&&e.name!=='AbortError') showError(e); }
+      }catch(e){
+        if(e&&e.name!=='AbortError'){ showError(e); $('regInput').click(); }
+      }
     } else { $('regInput').click(); }
   }
   $('dirPickBtn').addEventListener('click',pickDir);
@@ -1543,8 +1759,14 @@ function commentProblems(row, hasMatchedFile){
       $('regViewBtn').disabled=false;
       tryMatch();
     }catch(e){
-      state.workbook=null; state.registry=null;
+      state.workbook=null; state.registry=null; state.result=null; state.periods=null;
       $('regStatus').innerHTML='<span style="color:var(--bad)">Не удалось прочитать: '+esc(e.message)+'</span>';
+      $('sheetRow').style.display='none';
+      $('summary').style.display='none';
+      $('results').style.display='none';
+      $('mailControls').style.display='none';
+      $('zipAllBtn').disabled=true; $('zipGroupsBtn').disabled=true;
+      updateLoadedUI();
       showError(e);
       throw e;
     }
@@ -1555,7 +1777,7 @@ function commentProblems(row, hasMatchedFile){
     updateLoadedUI();
     if(!state.files.length || !state.registry){ return; }
     var names=state.files.map(function(f){ return f.name; });
-    state.result=matchAll(names,state.registry.rows);
+    state.result=applyOverrides(matchAll(names,state.registry.rows),state.registry.rows,state.overrides);
     var res=state.result;
     $('stFiles').textContent=state.files.length;
     $('stRows').textContent=state.registry.rows.length;
@@ -1566,10 +1788,28 @@ function commentProblems(row, hasMatchedFile){
     $('stNoFileMail').textContent=audit.withAddr;
     $('stNoFileMailSub').textContent='без пометок: '+audit.withAddrNoReason;
     $('stMulti').textContent=res.multi.length;
-    var periods={};
-    names.forEach(function(n){ var m=n.match(/_(\d{4}-\d{2}-\d{2}[_-][\d-]+)\.xlsx$/i); if(m) periods[m[1]]=1; });
-    var pk=Object.keys(periods);
-    $('stPeriod').textContent=pk.length?pk.join(', '):'не определён';
+    var po=summarizePeriods(names);
+    state.periods=po;
+    var pchip=$('chipPeriod'), psub=$('stPeriodSub');
+    pchip.className='chip'; pchip.title=''; psub.textContent='';
+    if(po.mixed){
+      pchip.className='chip bad';
+      $('stPeriod').textContent='смешаны периоды ('+po.known.length+')';
+      psub.textContent=po.known.join(', ')+(po.unknownCount?' · без периода: '+po.unknownCount:'');
+      pchip.title='В архиве файлы разных периодов — так быть не должно.';
+    } else if(po.known.length){
+      $('stPeriod').textContent=po.known[0];
+      if(po.unknownCount){
+        pchip.className='chip warn';
+        psub.textContent='без периода: '+po.unknownCount;
+        pchip.title='Часть файлов не содержит период в имени — проверьте имена файлов.';
+      }
+    } else {
+      pchip.className='chip warn';
+      $('stPeriod').textContent='не определён';
+      psub.textContent=po.total?'без периода: '+po.total:'';
+      pchip.title='Не удалось определить период по именам файлов.';
+    }
     $('summary').style.display='block';
     $('results').style.display='block';
     $('zipAllBtn').disabled=false;
@@ -1610,6 +1850,11 @@ function commentProblems(row, hasMatchedFile){
     var el=$('mailStatus');
     el.innerHTML=msg?'<span style="color:'+(kind==='warn'?'var(--warn)':kind==='bad'?'var(--bad)':'var(--muted)')+'">'+esc(msg)+'</span>':'';
   }
+  function csvCell(v){
+    var s=String(v==null?'':v);
+    if(/^[=+\-@\t\r]/.test(s)) s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }
   function sanitize(s){
     return String(s||'').replace(/[\\/:*?"<>|]/g,'_').replace(/\s+/g,' ').trim().slice(0,80)||'письмо';
   }
@@ -1644,16 +1889,18 @@ function commentProblems(row, hasMatchedFile){
     if(!res) return [];
     var map=new Map();
     res.pairs.forEach(function(p){
-      if(!p.candidates.length) return;
+      if(p.candidates.length!==1) return;
       var row=p.candidates[0].row;
+      if(isExcluded(row)) return;
       var recips=recipientsOfRows([row]);
+      if(!recips.length) return;
       var key,label;
       if(mode==='abonent'){
         key=row.abonent?('a:'+norm(row.abonent)):('a:row'+row.r);
         label=row.abonent||('Строка '+row.r+' (абонент не указан)');
       } else {
         key='r:'+recips.join(',');
-        label=recips.join(', ')||'(нет адресов)';
+        label=recips.join(', ');
       }
       if(!map.has(key)) map.set(key,{key:key,label:label,mode:mode,items:[],recips:[],abonents:new Set()});
       var g=map.get(key);
@@ -1670,7 +1917,7 @@ function commentProblems(row, hasMatchedFile){
     return arr;
   }
   function testAddress(){
-    return (mailSettings.testAddress||'').trim()||MAIL_DEFAULTS.testAddress;
+    return (mailSettings.testAddress||'').replace(/[\r\n]+/g,' ').trim()||MAIL_DEFAULTS.testAddress;
   }
   function maxAttach(){
     var v=parseInt(mailSettings.maxAttachments,10);
@@ -1686,6 +1933,7 @@ function commentProblems(row, hasMatchedFile){
     var rows=u.items.map(function(x){ return x.row; });
     var ctx=mailCtx(u.items);
     var orig=recipientsOfRows(rows);
+    if(!orig.length) throw new Error('Нет email-адресов для отправки.');
     var to=mailSettings.testMode?[testAddress()]:orig;
     var files=[];
     for(var j=0;j<u.items.length;j++){
@@ -1706,6 +1954,22 @@ function commentProblems(row, hasMatchedFile){
   var mailBusy=false;
   async function sendMail(items,title){
     if(mailBusy) return;
+    for(var gi=0;gi<items.length;gi++){
+      var gp=items[gi].pair;
+      if(!gp || gp.candidates.length!==1){
+        mailStatus('Письмо не сформировано: файл «'+(gp?gp.name:'')+'» сопоставлен с несколькими строками реестра — уточните пару.','bad');
+        return;
+      }
+    }
+    var sendRows=items.map(function(x){ return x.row; });
+    if(sendRows.some(isExcluded)){
+      mailStatus('Письмо не сформировано: строка исключена из рассылки. Верните её кнопкой «Вернуть».','bad');
+      return;
+    }
+    if(!recipientsOfRows(sendRows).length){
+      mailStatus('Письмо не сформировано: в выбранных строках нет email-адресов.','bad');
+      return;
+    }
     mailBusy=true;
     try{
       var chunks=chunkItems(items);
@@ -1715,8 +1979,7 @@ function commentProblems(row, hasMatchedFile){
       if(built.length===1){
         var b=built[0];
         downloadBlob(new Blob([b.eml],{type:'message/rfc822'}),b.fname);
-        if(!b.to.length) mailStatus('Внимание: в реестре нет email-адресов — письмо сохранено без получателей.','warn');
-        else mailStatus('Письмо сохранено: '+b.fname+' → '+b.to.join(', ')+(mailSettings.testMode?' (ТЕСТ)':''));
+        mailStatus('Письмо сохранено: '+b.fname+' → '+b.to.join(', ')+(mailSettings.testMode?' (ТЕСТ)':''));
       } else {
         var z=zipStore(built.map(function(b){ return {name:b.fname,data:new TextEncoder().encode(b.eml)}; }));
         var pi=periodInfo(items[0].pair.name);
@@ -1732,16 +1995,26 @@ function commentProblems(row, hasMatchedFile){
     mailBusy=true;
     $('zipAllBtn').disabled=true; $('zipGroupsBtn').disabled=true;
     try{
-      var units=[];
+      var units=[], skipped=0;
+      var matchedPairs=state.result.pairs.filter(function(p){ return p.candidates.length>0; });
+      matchedPairs.forEach(function(p){
+        if(p.candidates.length!==1 || !recipientsOfRows([p.candidates[0].row]).length || isExcluded(p.candidates[0].row)) skipped++;
+      });
       if(mode==='pairs'){
         state.result.pairs.forEach(function(p){
-          if(p.candidates.length) units.push({items:[{pair:p,row:p.candidates[0].row}],title:p.candidates[0].row.abonent||p.base,partIdx:0,partCount:1});
+          if(p.candidates.length!==1) return;
+          if(!recipientsOfRows([p.candidates[0].row]).length) return;
+          if(isExcluded(p.candidates[0].row)) return;
+          units.push({items:[{pair:p,row:p.candidates[0].row}],title:p.candidates[0].row.abonent||p.base,partIdx:0,partCount:1});
         });
       } else {
         mailGroups(state.mailGroupBy).forEach(function(g){
           var chunks=chunkItems(g.items);
           chunks.forEach(function(c,i){ units.push({items:c,title:g.title,partIdx:i,partCount:chunks.length}); });
         });
+      }
+      if(!units.length){
+        throw new Error('Нет писем для формирования: все файлы без адресов или сопоставлены неоднозначно.');
       }
       var out=[];
       for(var i=0;i<units.length;i++){
@@ -1754,7 +2027,7 @@ function commentProblems(row, hasMatchedFile){
       var zip=zipStore(out);
       var zname=(mode==='pairs'?'Письма по парам':'Письма по потребителям')+' - '+($('stPeriod').textContent||'')+'.zip';
       downloadBlob(new Blob([zip],{type:'application/zip'}),zname);
-      mailStatus('ZIP сохранён: '+zname+' (писем: '+out.length+').'+(mailSettings.testMode?' ТЕСТОВЫЙ РЕЖИМ: все получатели — '+testAddress():''));
+      mailStatus('ZIP сохранён: '+zname+' (писем: '+out.length+').'+(skipped?' Пропущено файлов (нет адресов или несколько совпадений): '+skipped+'.':'')+(mailSettings.testMode?' ТЕСТОВЫЙ РЕЖИМ: все получатели — '+testAddress():''));
     }catch(e){ showError(e); mailStatus('Ошибка: '+e.message,'bad'); }
     $('zipAllBtn').disabled=false; $('zipGroupsBtn').disabled=false;
     mailBusy=false;
@@ -1952,8 +2225,9 @@ function commentProblems(row, hasMatchedFile){
     var row=c?c.row:null;
     var probs=pairProblems(p);
     var multi=p.candidates.length>1?' <span class="badge multi">'+p.candidates.length+' совпадения</span>':'';
+    var excluded=row&&isExcluded(row);
     return '<tr class="'+rowClass(probs)+'">'
-      +'<td class="fname">'+esc(p.base)+'<div class="muted" style="font-size:11.5px">'+esc(p.name.slice(p.base.length))+'</div></td>'
+      +'<td class="fname">'+esc(p.base)+(excluded?' <span class="badge prob">исключено из рассылки</span>':'')+'<div class="muted" style="font-size:11.5px">'+esc(p.name.slice(p.base.length))+'</div></td>'
       +'<td>'+badge(c?c.method:null)+multi+'</td>'
       +'<td class="num">'+(row?row.r:'—')+(row&&row.num?'<div class="muted">№ '+esc(row.num)+'</div>':'')+'</td>'
       +'<td>'+esc(row?row.uch:'')+'</td>'
@@ -1964,8 +2238,11 @@ function commentProblems(row, hasMatchedFile){
       +'<td>'+probsHtml(probs)+'</td>'
       +'<td class="actions"><button class="btn small" data-view="'+esc(p.name)+'">Просмотр</button> '
       +'<button class="btn small" data-open="'+esc(p.name)+'">Оригинал</button> '
-      +(row?'<button class="btn small" data-mail="'+esc(p.name)+'">Письмо</button> '
-           +'<button class="btn small" data-detail="'+row.r+'">Карточка</button>':'')
+      +(row && !excluded && p.candidates.length===1 && recipientsOfRows([row]).length?'<button class="btn small" data-mail="'+esc(p.name)+'">Письмо</button> ':'')
+      +(row?'<button class="btn small" data-detail="'+row.r+'">Карточка</button> ':'')
+      +(row?'<button class="btn small" data-exclude="'+row.r+'">'+(excluded?'Вернуть':'Исключить')+'</button> ':'')
+      +(p.candidates.length!==1?'<button class="btn small" data-assign="'+esc(p.name)+'">Назначить</button> ':'')
+      +(p.override?'<button class="btn small" data-resetassign="'+esc(p.name)+'">Сброс</button> ':'')
       +'</td></tr>';
   }
   function nofileRowHtml(r){
@@ -1995,13 +2272,17 @@ function commentProblems(row, hasMatchedFile){
     var files='';
     if(fp.length){
       fp.forEach(function(p){
+        var canMail=p.candidates.length===1 && recipientsOfRows([r]).length && !isExcluded(r);
         files+='<div class="filelink"><button class="linklike" data-view="'+esc(p.name)+'" title="'+esc(p.name)+'">'+esc(p.base)+'</button>'
           +'<div class="actions"><button class="btn small" data-open="'+esc(p.name)+'">Оригинал</button> '
-          +'<button class="btn small" data-mail="'+esc(p.name)+'">Письмо</button></div></div>';
+          +(canMail?'<button class="btn small" data-mail="'+esc(p.name)+'">Письмо</button> ':'')
+          +'<button class="btn small" data-exclude="'+r.r+'">'+(isExcluded(r)?'Вернуть':'Исключить')+'</button>'
+          +'</div></div>';
       });
     } else {
       files='<span class="muted">—</span>';
     }
+    if(isExcluded(r)) files+='<div><span class="badge prob">исключено из рассылки</span></div>';
     return '<tr class="'+rowClass(probs)+'">'
       +'<td class="num"><button class="linklike" data-detail="'+r.r+'" title="Карточка строки">'+r.r+'</button>'+(r.num?'<div class="muted">№ '+esc(r.num)+'</div>':'')+'</td>'
       +'<td>'+esc(r.uch)+'</td>'
@@ -2018,17 +2299,35 @@ function commentProblems(row, hasMatchedFile){
     if(q) groups=groups.filter(function(g){
       return (g.title+' '+g.label+' '+g.abonentList.join(' ')+' '+g.items.map(function(i){ return i.pair.name; }).join(' ')).toLowerCase().indexOf(q)>=0;
     });
-    var totalMails=0;
-    groups.forEach(function(g){ totalMails+=chunkItems(g.items).length; });
+    var totalMails=0, totalBytes=0, totalGroupFiles=0;
+    groups.forEach(function(g){
+      totalMails+=chunkItems(g.items).length;
+      g.bytes=0;
+      g.items.forEach(function(it){
+        var f=fileByName(it.pair.name);
+        if(f&&f.size) g.bytes+=f.size;
+      });
+      totalBytes+=g.bytes; totalGroupFiles+=g.items.length;
+    });
+    var excludedCount=0, seenEx={};
+    (state.result?state.result.pairs:[]).forEach(function(p){
+      if(p.candidates.length!==1) return;
+      var exRow=p.candidates[0].row, k=rowKey(exRow);
+      if(isExcluded(exRow)&&!seenEx[k]){ seenEx[k]=1; excludedCount++; }
+    });
+    var health=state.registry?registryHealth(state.registry.rows):null;
+    var healthIssues=health?(health.duplicates.length+health.suspicious.length+health.badAddresses.length):0;
     var html='';
+    if(state.periods && state.periods.mixed) html+='<div class="testbanner" style="background:var(--bad-soft);color:var(--bad)">В архиве файлы разных периодов — письма смешают разные месяцы. Проверьте архив до отправки.</div>';
+    if(healthIssues) html+='<div class="testbanner">Проверьте реестр перед отправкой: дубли серийных номеров — '+health.duplicates.length+', подозрительные адреса — '+health.suspicious.length+', текст вместо email — '+health.badAddresses.length+'. Подробности на дашборде.</div>';
     if(mailSettings.testMode) html+='<div class="testbanner">Тестовый режим: все письма уходят только на '+esc(testAddress())+'</div>';
     if(mailSettings.limitEnabled) html+='<div class="testbanner" style="background:var(--accent-soft);color:var(--accent)">Лимит вложений: не более '+maxAttach()+' на письмо; большие группы разбиваются на части</div>';
     html+='<div class="toolbar" style="margin:0 0 10px"><span class="muted">Группировка писем:</span>'
-      +'<select id="mailGroupBy"><option value="recipients"'+(state.mailGroupBy==='recipients'?' selected':'')+'>по общим получателям</option>'
+      +'<select id="mailGroupBy"><option value="recipients"'+(state.mailGroupBy==='recipients'?' selected':'')+'>по набору получателей</option>'
       +'<option value="abonent"'+(state.mailGroupBy==='abonent'?' selected':'')+'>по абоненту</option></select>'
-      +'<span class="muted">Групп: '+groups.length+' · писем будет: '+totalMails+'</span></div>';
-    html+='<table><thead><tr><th>Получатели</th><th>Абоненты</th><th class="num">Файлов</th><th>Период</th><th>Действия</th></tr></thead><tbody>';
-    if(!groups.length) html+='<tr><td colspan="5" class="empty">Нет сопоставленных файлов.</td></tr>';
+      +'<span class="muted">Групп: '+groups.length+' · писем будет: '+totalMails+' · файлов: '+totalGroupFiles+' · вложений: '+fmtSize(totalBytes)+(excludedCount?' · исключено строк: '+excludedCount:'')+'</span></div>';
+    html+='<table><thead><tr><th>Получатели</th><th>Абоненты</th><th class="num">Файлов</th><th class="num">Размер</th><th>Период</th><th>Действия</th></tr></thead><tbody>';
+    if(!groups.length) html+='<tr><td colspan="6" class="empty">Нет сопоставленных файлов.</td></tr>';
     groups.forEach(function(g){
       var pi=periodInfo(g.items[0].pair.name);
       var noaddr=!g.recips.length;
@@ -2037,6 +2336,7 @@ function commentProblems(row, hasMatchedFile){
         +'<td class="fname">'+esc(g.recips.join(', ')||'—')+(noaddr?' <span class="badge none">нет адресов</span>':'')+'</td>'
         +'<td class="fname">'+esc(g.abonentList.join('; ')||'(не указан)')+'</td>'
         +'<td class="num">'+g.items.length+(parts>1?'<div class="muted">→ '+parts+' писем</div>':'')+'</td>'
+        +'<td class="num">'+fmtSize(g.bytes)+'</td>'
         +'<td>'+esc(pi.month+(pi.year?' '+pi.year:''))+'</td>'
         +'<td class="actions"><button class="btn small" data-mailgroup="'+encodeURIComponent(g.key)+'">Письмо</button> '
         +'<button class="btn small" data-gfiles="'+encodeURIComponent(g.key)+'">Файлы ('+g.items.length+')</button></td></tr>';
@@ -2133,6 +2433,11 @@ function commentProblems(row, hasMatchedFile){
     mailGroups(state.mailGroupBy).forEach(function(g){ if(g.key===key) found=g; });
     return found;
   }
+  function findRow(r){
+    if(!state.registry) return null;
+    for(var i=0;i<state.registry.rows.length;i++) if(state.registry.rows[i].r===r) return state.registry.rows[i];
+    return null;
+  }
   $('tableWrap').addEventListener('click',function(ev){
     var t=ev.target;
     var gr=t.closest?t.closest('tr.grouprow'):null;
@@ -2144,13 +2449,20 @@ function commentProblems(row, hasMatchedFile){
     }
     if(t.tagName!=='BUTTON') return;
     var v=t.getAttribute('data-view'), o=t.getAttribute('data-open'), d=t.getAttribute('data-detail'),
-        ml=t.getAttribute('data-mail'), mg=t.getAttribute('data-mailgroup'), gf=t.getAttribute('data-gfiles');
+        ml=t.getAttribute('data-mail'), mg=t.getAttribute('data-mailgroup'), gf=t.getAttribute('data-gfiles'),
+        ex=t.getAttribute('data-exclude'), asg=t.getAttribute('data-assign'), rst=t.getAttribute('data-resetassign');
     if(v){ var f=fileByName(v); if(f) openViewer(f); }
     else if(o){ var f2=fileByName(o); if(f2) downloadFile(f2); }
     else if(d){ openDetail(parseInt(d,10)); }
+    else if(ex){
+      var exRow=findRow(parseInt(ex,10));
+      if(exRow){ toggleExclude(exRow); tryMatch(); toast(isExcluded(exRow)?'Строка исключена из рассылки.':'Строка возвращена в рассылку.'); }
+    }
+    else if(asg){ openAssign(asg); }
+    else if(rst){ delete state.overrides[rst]; saveOverrides(); tryMatch(); toast('Ручная привязка сброшена.'); }
     else if(ml){
       var p=findPair(ml);
-      if(p&&p.candidates.length) sendMail([{pair:p,row:p.candidates[0].row}],p.candidates[0].row.abonent||p.base);
+      if(p&&p.candidates.length===1) sendMail([{pair:p,row:p.candidates[0].row}],p.candidates[0].row.abonent||p.base);
     }
     else if(mg){ var g=findGroup(decodeURIComponent(mg)); if(g) sendMail(g.items,g.title); }
     else if(gf){ var g2=findGroup(decodeURIComponent(gf)); if(g2) openGroupFiles(g2); }
@@ -2172,16 +2484,69 @@ function commentProblems(row, hasMatchedFile){
     $('mBody').innerHTML='<div class="spinner">Чтение файла…</div>';
     $('overlay').style.display='flex';
   }
-  function closeModal(){ $('overlay').style.display='none'; $('mBody').innerHTML=''; modalFile=null; }
+  function closeModal(){ $('overlay').style.display='none'; $('mBody').innerHTML=''; modalFile=null; assigningPair=null; }
   $('mClose').addEventListener('click',closeModal);
   $('overlay').addEventListener('click',function(ev){ if(ev.target===this) closeModal(); });
-  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ closeModal(); closeDrawer(); closeDash(); $('tplOverlay').style.display='none'; } });
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ closeModal(); closeDrawer(); closeDash(); closeHelp(); $('tplOverlay').style.display='none'; } });
   $('mDownload').addEventListener('click',function(){ if(modalFile) downloadFile(modalFile); });
 
+  /* Manual file-to-row assignment (persisted in localStorage). */
+  var assigningPair=null;
+  function renderAssignList(q){
+    var list=$('assignList');
+    if(!list) return;
+    if(!state.registry){ list.innerHTML='<div class="empty">Реестр не загружен.</div>'; return; }
+    q=String(q||'').trim().toLowerCase();
+    var rows=state.registry.rows.filter(function(r){ return !q||rowHay(r).indexOf(q)>=0; });
+    var lim=rows.slice(0,200), cur=state.overrides[assigningPair];
+    var html=lim.map(function(r){
+      return '<button type="button" class="assignrow" data-assignrow="'+r.r+'">'
+        +'<b>стр. '+r.r+(r.num?' · № '+esc(r.num):'')+'</b> · '+esc(r.abonent||'(без абонента)')
+        +'<div class="muted">'+esc([r.serialRaw,r.fname].filter(Boolean).join(' · ')||'—')+'</div>'
+        +(cur&&cur.r===r.r?'<div class="muted" style="color:var(--accent)">текущая привязка</div>':'')
+        +'</button>';
+    }).join('');
+    if(!rows.length) html='<div class="empty">Ничего не найдено.</div>';
+    else if(rows.length>lim.length) html+='<div class="muted" style="padding:6px">Показаны первые '+lim.length+' из '+rows.length+' — уточните поиск.</div>';
+    list.innerHTML=html;
+  }
+  function openAssign(name){
+    var p=findPair(name);
+    if(!p||!state.registry) return;
+    assigningPair=name;
+    openModal('Назначить строку для файла',null);
+    $('mTitle').textContent='Назначить строку: '+p.name;
+    $('mBody').innerHTML='<div id="assignBox" style="padding:12px">'
+      +'<div class="muted" style="margin-bottom:8px">Выберите строку реестра, к которой относится файл. Привязка сохранится в браузере; сбросить её можно кнопкой «Сброс» в таблице пар.</div>'
+      +'<input type="search" id="assignSearch" placeholder="Поиск: абонент, №, серийный номер, файл, участок…" style="width:100%;min-width:0">'
+      +'<div class="assignlist" id="assignList"></div></div>';
+    renderAssignList('');
+    var inp=$('assignSearch');
+    if(inp){
+      inp.focus();
+      inp.addEventListener('input',function(){ renderAssignList(this.value); });
+    }
+  }
+  $('mBody').addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('[data-assignrow]'):null;
+    if(!b||!assigningPair) return;
+    var r=parseInt(b.getAttribute('data-assignrow'),10);
+    if(!findRow(r)) return;
+    state.overrides[assigningPair]={r:r};
+    saveOverrides();
+    var fname=assigningPair;
+    closeModal();
+    tryMatch();
+    toast('Файл «'+fname+'» привязан к строке '+r+'.');
+  });
+
+  var viewerCache={file:null,wb:null};
   async function openViewer(file){
+    assigningPair=null;
     openModal(file.name,file);
     try{
-      var wb=await xlsxRead(await file.arrayBuffer());
+      var wb=viewerCache.file===file?viewerCache.wb:await xlsxRead(await file.arrayBuffer());
+      viewerCache={file:file,wb:wb};
       var sheetsBox=$('mSheets');
       sheetsBox.innerHTML='';
       sheetsBox.style.display=wb.sheets.length>1?'flex':'none';
@@ -2334,6 +2699,46 @@ function commentProblems(row, hasMatchedFile){
     if(!d) return;
     dashCache=d;
     var s=d.stats;
+    var issue='';
+    var po=state.periods;
+    if(po && po.mixed){
+      issue+='<div class="period-alert"><h3>В архиве файлы разных периодов — так быть не должно</h3>'
+        +'<div>В одной папке смешаны файлы разных месяцев: сводка и письма будут с неверным периодом. Разложите файлы по периодам и загрузите архив заново.</div><ul>';
+      po.list.forEach(function(p){
+        issue+='<li>'+(p.unknown?'<b>период не определён</b>':'<b>'+esc(p.key)+'</b>')+' — файлов: '+p.count+'</li>';
+      });
+      issue+='</ul></div>';
+    } else if(po && po.unknownCount){
+      issue+='<div class="period-alert warn"><h3>Период не определён у части файлов</h3>'
+        +'<div>Файлов без распознанного периода в имени: '+po.unknownCount+'. Проверьте имена: ожидается суффикс вида _ГГГГ-ММ-ДД_ММ-ДД.xlsx.</div></div>';
+    }
+    $('dashPeriodIssue').innerHTML=issue;
+    var health=state.registry?registryHealth(state.registry.rows):{duplicates:[],suspicious:[],badAddresses:[]};
+    var hh='';
+    if(health.duplicates.length||health.suspicious.length||health.badAddresses.length){
+      hh='<div class="period-alert warn"><h3>Проверьте реестр</h3><ul>';
+      health.duplicates.forEach(function(d){
+        hh+='<li>Серийный номер <b>'+esc(d.serial)+'</b> встречается в нескольких строках: '
+          +d.rows.map(function(r){ return 'стр. '+r.r; }).join(', ')+'</li>';
+      });
+      health.suspicious.forEach(function(s){
+        hh+='<li>Тестовый или служебный адрес <b>'+esc(s.email)+'</b> — строки: '
+          +s.rows.map(function(r){ return 'стр. '+r.r; }).join(', ')+'</li>';
+      });
+      var badMap={};
+      health.badAddresses.forEach(function(x){
+        var k=x.field+'|'+x.value;
+        if(!badMap[k]) badMap[k]={field:x.field,value:x.value,rows:[]};
+        badMap[k].rows.push(x.row.r);
+      });
+      Object.keys(badMap).forEach(function(k){
+        var x=badMap[k], v=x.value.length>60?x.value.slice(0,60)+'…':x.value;
+        hh+='<li>В колонке «'+esc(x.field)+'» указан текст вместо email: «'+esc(v)+'» — строки: '
+          +x.rows.join(', ')+'</li>';
+      });
+      hh+='</ul></div>';
+    }
+    $('dashHealth').innerHTML=hh;
     $('dashChips').innerHTML=
       '<div class="chip'+(s.withProblems?' bad':' ok')+'"><b>'+s.withProblems+' из '+s.consumers+'</b>потребителей с проблемами</div>'
       +'<div class="chip bad"><b>'+s.noFileMail+'</b>нет файла для отправки<div class="muted" style="font-size:11px">без пометок: '+s.noFileMailUnexplained+'</div></div>'
@@ -2411,6 +2816,23 @@ function commentProblems(row, hasMatchedFile){
   $('dashBack2').addEventListener('click',closeDash);
   $('dashFilter').addEventListener('change',renderDashCards);
   $('dashSearch').addEventListener('input',renderDashCards);
+  $('dashExport').addEventListener('click',function(){
+    var d=dashCache||dashData();
+    if(!d){ toast('Сначала загрузите источники.'); return; }
+    var rows=[['Потребитель','Абонент','Строка','Файл','Проблемы','Пометки']];
+    d.entries.forEach(function(e){
+      if(e.sev==='ok') return;
+      e.items.forEach(function(it){
+        var probs=it.probs.map(function(x){ return x.comment?('пометка: '+x.text):x.label; }).join('; ');
+        rows.push([e.name,it.row.abonent||'',it.row.r,it.file||it.row.fname||'',probs,it.reason||'']);
+      });
+    });
+    if(rows.length===1){ toast('Проблем для экспорта нет.'); return; }
+    var csv=rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+    var pi=state.periods&&state.periods.known.length?state.periods.known[0]:'';
+    downloadBlob(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'Проблемы'+(pi?' - '+pi:'')+'.csv');
+    toast('Список проблем сохранён в CSV.');
+  });
   $('dashCards').addEventListener('click',function(ev){
     var card=ev.target.closest?ev.target.closest('.dcard'):null;
     if(!card) return;
@@ -2440,7 +2862,33 @@ function commentProblems(row, hasMatchedFile){
   $('helpBack').addEventListener('click',closeHelp);
   $('helpBack2').addEventListener('click',closeHelp);
 
-  /* ================= Boot ================= */
+  /* ================= Theme & boot ================= */
+  var THEME_KEY='meterMailTheme.v1';
+  function savedTheme(){ try{ return localStorage.getItem(THEME_KEY)||''; }catch(e){ return ''; } }
+  function applyTheme(){
+    var saved=savedTheme();
+    var dark=saved?saved==='dark':!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.body.classList.toggle('dark',dark);
+    var b=$('themeBtn');
+    if(b){
+      b.textContent=dark?'☀ Светлая тема':'🌙 Тёмная тема';
+      b.setAttribute('aria-pressed',dark?'true':'false');
+    }
+  }
+  $('themeBtn').addEventListener('click',function(){
+    var dark=!document.body.classList.contains('dark');
+    try{ localStorage.setItem(THEME_KEY,dark?'dark':'light'); }catch(e){}
+    applyTheme();
+  });
+  if(window.matchMedia){
+    try{
+      var mq=window.matchMedia('(prefers-color-scheme: dark)');
+      if(mq.addEventListener) mq.addEventListener('change',function(){ if(!savedTheme()) applyTheme(); });
+    }catch(e){}
+  }
+  var av=$('appVer');
+  if(av) av.textContent=APP_VERSION;
+  applyTheme();
   initRestore();
 })();
 

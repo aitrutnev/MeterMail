@@ -54,14 +54,23 @@ Structure and security (always):
 - page title `MeterMail`, default test address `test`;
 - menu order: start page, main table, problem dashboard, help, refresh;
 - help page: 8 steps, 6 diagrams, only tutorial emails `@example.com/.ru`;
+- Escape closes the help page; theme toggle switches the dark class and keeps controls/diagrams readable; footer shows the app version;
+- core logic on synthetic data: `№` header maps to row number without A-column notes,
+  registry health detects duplicate serials / test addresses / text instead of email,
+  RFC 2047 encoded words are ≤75 chars and round-trip (incl. emoji), base64 lines ≤76
+  with no trailing CRLF, EML keeps `X-Unsent: 1` / folds `To` / blocks header injection,
+  malformed XML terminates, manual override rewires a pair and recomputes rows without file;
+- period summary logic on synthetic names: one period, mixed periods, unknown period;
 - **CSP**: `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` and external images
   are blocked (`securitypolicyviolation`, `connect-src`/`img-src`).
 
 With data (when registry and archive are found):
 - all files accounted: matched + unmatched = file count; ≥ 90% matched;
+- mixed-period warning matches the archive: summary chip and dashboard alert
+  appear only when files of different periods are present;
 - default tab is the registry; registry table rows = registry rows;
 - pairs table = file count; type grouping builds without a brand dictionary;
-- dashboard opens, counters non-empty;
+- dashboard opens, counters non-empty, CSV export button present;
 - refresh opens no file picker and preserves matches;
 - mail in test mode: `.eml` downloaded, `To: test`, `X-Unsent: 1`,
   `X-Original-To` preserved, attachments byte-identical to originals with matching names;
