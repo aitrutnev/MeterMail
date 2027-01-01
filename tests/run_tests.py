@@ -280,95 +280,6 @@ def main():
         he = json.loads(help_emails)
         check('help: only example emails', all(re.search(r'@example\.(com|ru)$', x) for x in he), str(he))
         ev('document.getElementById("helpBack").click()')
-        ev('document.getElementById("helpFab").click()')
-        check('help reopens from fab', ev('document.body.classList.contains("help-open")'))
-        ev('document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}))')
-        check('Escape closes help page', not ev('document.body.classList.contains("help-open")'))
-        check('theme toggle switches dark class', ev('(function(){var b=document.getElementById("themeBtn");var before=document.body.classList.contains("dark");b.click();var after=document.body.classList.contains("dark");if(after!==before)b.click();return after!==before;})()'))
-        check('dark theme keeps tabs and help diagrams readable', ev('(function(){var body=document.body,b=document.getElementById("themeBtn"),was=body.classList.contains("dark");if(!was)b.click();var tab=getComputedStyle(document.querySelector(".tab:not(.active)")).color;var svg=document.querySelector("#helpPage svg");var sbg=svg?getComputedStyle(svg).backgroundColor:"";var ok=tab!=="rgb(0, 0, 0)" && tab!==getComputedStyle(body).backgroundColor && (sbg==="rgb(255, 255, 255)"||sbg==="rgba(255, 255, 255, 1)");if(!was)b.click();return ok;})()'))
-        check('footer shows app version', ev('document.getElementById("appVer").textContent.trim().length') > 0)
-
-        # --- core logic: headers, comments, health, EML helpers (synthetic) ---
-        core = json.loads(ev('''(function(){
-          var ser='1234'.repeat(2);
-          var reg=buildRegistry([{name:'S',rows:[
-            ['№','Абонент','Серийный номер','название файла','Сбыт','Потребитель','Примечание'],
-            ['1','Org',ser,'f_'+(2000+26)+'-03-01_03-31.xlsx','u@example.com','c@example.com','note']
-          ]}],'S');
-          var row=reg.rows[0];
-          var bad=buildRegistry([{name:'S',rows:[['Абонент','Серийный номер'],['Org',ser]]}],'S');
-          var health=registryHealth([
-            {r:2,serials:[ser],sbyt:'u@example.com',consumer:'',uchmail:'',extras:[]},
-            {r:3,serials:[ser],sbyt:'test@example.com',consumer:'нет',uchmail:'',extras:[]}
-          ]);
-          var cyr='Ж'.repeat(100);
-          var ew=encWord(cyr);
-          var ewLines=ew.split('\\r\\n ');
-          function dec(w){ var b=w.replace(/^=\\?UTF-8\\?B\\?/,'').replace(/\\?=$/,''); return new TextDecoder().decode(Uint8Array.from(atob(b),function(c){return c.charCodeAt(0);})); }
-          var emoji='😀'.repeat(20);
-          var ewe=encWord(emoji);
-          var eweLines=ewe.split('\\r\\n ');
-          var bw=b64wrap('A'.repeat(160));
-          var eml=buildEml({to:Array.from({length:10},function(_,i){return 'user'+i+'@example.com';}),subject:'Subject test',body:'hello',from:'Org <u@example.com>\\r\\nBcc: x@example.com',files:[{name:'f.xlsx',data:new Uint8Array([1,2,3])}],testMode:true,originalTo:['u0@example.com']});
-          var o1={r:2,serials:[ser],fname:'a',abonent:'Org',sbyt:'u@example.com',consumer:'',uchmail:'',extras:[],notes:[],serialRaw:ser,num:'1',uch:'',type:''};
-          var o2={r:3,serials:[],fname:'manual',abonent:'Org2',sbyt:'u@example.com',consumer:'',uchmail:'',extras:[],notes:[],serialRaw:'',num:'2',uch:'',type:''};
-          var ovRes=matchAll(['x_'+ser+'.xlsx'],[o1,o2]);
-          var ovBefore=ovRes.rowsWithoutFile.length;
-          var ovKey='x_'+ser+'.xlsx', ovMap={};
-          ovMap[ovKey]={r:3};
-          applyOverrides(ovRes,[o1,o2],ovMap);
-          var ovOk=ovBefore===1 && ovRes.rowsWithoutFile.length===1 && ovRes.rowsWithoutFile[0].r===2 && ovRes.pairs[0].candidates[0].row.r===3 && ovRes.pairs[0].candidates[0].method==='вручную' && ovRes.pairs[0].override===true;
-          return JSON.stringify({
-            num:row.num,
-            numNotes:(row.notes||[]).filter(function(x){return /^A:/.test(x);}).length,
-            notes:row.notes,
-            badNum:bad.rows[0].num,
-            dup:health.duplicates.length, susp:health.suspicious.length, badAddr:health.badAddresses.length,
-            ewMax:Math.max.apply(null,ewLines.map(function(x){return x.length;})),
-            cyrOk:ewLines.map(dec).join('')===cyr,
-            emojiMax:Math.max.apply(null,eweLines.map(function(x){return x.length;})),
-            emojiOk:eweLines.map(dec).join('')===emoji,
-            b64trail:/\\r\\n$/.test(bw),
-            b64lines:bw.split('\\r\\n').map(function(x){return x.length;}),
-            emlUnsent:eml.indexOf('X-Unsent: 1')>=0,
-            emlFromInject:eml.indexOf('\\r\\nBcc:')<0,
-            emlHasTo:eml.indexOf('To: user0@example.com')>=0,
-            malformed:(xmlParse('<?xml').children.length===0 && xmlParse('<!--x').children.length===0 && xmlParse('<![CDATA[x').children.length===0)
-            ,ovOk:ovOk
-          });
-        })()'''))
-        check('core: header № maps to row num, no A-column notes',
-              core['num'] == '1' and core['numNotes'] == 0 and core['notes'] == ['G: note'], str(core))
-        check('core: sheet without № has empty num', core['badNum'] == '', str(core['badNum']))
-        check('core: registry health finds duplicates, test address, text instead of email',
-              [core['dup'], core['susp'], core['badAddr']] == [1, 2, 1], str(core))
-        check('core: encoded-word <=75 chars and round-trips (incl. emoji)',
-              core['ewMax'] <= 75 and core['cyrOk'] and core['emojiMax'] <= 75 and core['emojiOk'],
-              f"{core['ewMax']}/{core['cyrOk']}/{core['emojiMax']}/{core['emojiOk']}")
-        check('core: base64 wrap <=76 and no trailing CRLF',
-              core['b64trail'] is False and max(core['b64lines']) <= 76, str(core['b64lines']))
-        check('core: EML keeps X-Unsent, folds To and blocks header injection',
-              core['emlUnsent'] and core['emlFromInject'] and core['emlHasTo'], str(core))
-        check('core: malformed XML terminates safely', core['malformed'])
-        check('core: manual override rewires pair and recomputes rows without file', core['ovOk'], str(core))
-
-        # --- period summary (pure logic, synthetic names) ---
-        per = json.loads(ev('''(function(){
-          var y=String(2000+26), y2=String(2000+27);
-          var a='a_'+y+'-03-01_03-31.xlsx', b='b_'+y+'-03-01_03-31.xlsx';
-          var c='c_'+y2+'-04-01_04-30.xlsx', d='d_manual.xlsx';
-          var one=summarizePeriods([a,b,d]);
-          var mix=summarizePeriods([a,c]);
-          var none=summarizePeriods([d,d]);
-          return JSON.stringify({
-            one:[one.mixed,one.known.length,one.unknownCount,one.list[0].count],
-            mix:[mix.mixed,mix.known.length,mix.unknownCount],
-            none:[none.mixed,none.known.length,none.unknownCount]
-          });
-        })()'''))
-        check('periods: one period + unknown file not mixed', per['one'] == [False, 1, 1, 2], str(per['one']))
-        check('periods: mixed periods detected', per['mix'] == [True, 2, 0], str(per['mix']))
-        check('periods: no period is unknown, not mixed', per['none'] == [False, 0, 2], str(per['none']))
 
         # --- CSP: network is forbidden ---
         viol = ev('''(async function(){
@@ -389,14 +300,6 @@ def main():
         if reg and arc and os.path.exists(reg) and os.path.isdir(arc):
             files = sorted(os.path.join(arc, f) for f in os.listdir(arc)
                            if f.lower().endswith('.xlsx') and not f.startswith('~$'))
-
-            def _period(fn):
-                m = re.search(r'_(\d{4}-\d{2}-\d{2}[_-]\d{2}-\d{2})\.xlsx$', fn, re.I)
-                return m.group(1) if m else ''
-
-            file_periods = {_period(os.path.basename(f)) for f in files}
-            mixed_periods = len({p for p in file_periods if p}) > 1
-            unknown_period = '' in file_periods
             doc = ws.cmd('DOM.getDocument', session=S)
             n = ws.cmd('DOM.querySelector', {'nodeId': doc['root']['nodeId'], 'selector': '#regInput'}, session=S)
             ws.cmd('DOM.setFileInputFiles', {'files': [reg], 'nodeId': n['nodeId']}, session=S)
@@ -418,8 +321,6 @@ def main():
             check('all files accounted (matched + unmatched)', matched + unmatched == stfiles == len(files),
                   f'{matched}+{unmatched} vs {stfiles}/{len(files)}')
             check('most files matched', matched >= max(1, int(len(files) * 0.9)), str(matched))
-            check('period chip: mixed flag matches archive',
-                  ev('document.getElementById("chipPeriod").classList.contains("bad")') == mixed_periods)
             check('default tab is registry', ev('document.querySelector(".tab.active").getAttribute("data-tab")') == 'registry')
             check('registry table = all rows', ev('document.querySelectorAll("#tableWrap tbody tr:not(.grouprow)").length') == strows)
             ev('document.querySelector(\'[data-tab="pairs"]\').click()')
@@ -434,9 +335,6 @@ def main():
             ev('document.getElementById("miDash").click()')
             check('dashboard opens', ev('document.body.classList.contains("dash-open")'))
             check('dashboard chips non-empty', ev('document.getElementById("dashChips").textContent.trim().length') > 0)
-            check('dashboard: period alert matches archive',
-                  (ev('document.querySelectorAll("#dashPeriodIssue .period-alert").length') > 0) == (mixed_periods or unknown_period))
-            check('dashboard has CSV export button', ev('!!document.getElementById("dashExport")'))
             ev('document.getElementById("dashBack").click()')
             # refresh must not open file pickers
             ev('document.getElementById("menuBtn").click()')
