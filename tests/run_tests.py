@@ -287,6 +287,8 @@ def main():
         check('theme toggle switches dark class', ev('(function(){var b=document.getElementById("themeBtn");var before=document.body.classList.contains("dark");b.click();var after=document.body.classList.contains("dark");if(after!==before)b.click();return after!==before;})()'))
         check('dark theme keeps tabs and help diagrams readable', ev('(function(){var body=document.body,b=document.getElementById("themeBtn"),was=body.classList.contains("dark");if(!was)b.click();var tab=getComputedStyle(document.querySelector(".tab:not(.active)")).color;var svg=document.querySelector("#helpPage svg");var sbg=svg?getComputedStyle(svg).backgroundColor:"";var ok=tab!=="rgb(0, 0, 0)" && tab!==getComputedStyle(body).backgroundColor && (sbg==="rgb(255, 255, 255)"||sbg==="rgba(255, 255, 255, 1)");if(!was)b.click();return ok;})()'))
         check('footer shows app version', ev('document.getElementById("appVer").textContent.trim().length') > 0)
+        check('manual mail editor controls present',
+              ev('!!document.getElementById("composeBtn") && !!document.getElementById("mailOverlay") && !!document.getElementById("meFileList") && !!document.getElementById("mePickRecipient") && !!document.getElementById("mePickWhich")'))
 
         # --- core logic: headers, comments, health, EML helpers (synthetic) ---
         core = json.loads(ev('''(function(){
@@ -471,6 +473,71 @@ def main():
                 ok_names = all(hashes.get(hashlib.sha256(d).hexdigest()) == n for n, d in atts)
                 check('attachments byte-identical to originals', ok_bytes)
                 check('attachment names match originals', ok_names)
+                # editable mail: open from a pair that has recipients, pick files for one recipient
+                opened = ev('(function(){var b=Array.from(document.querySelectorAll("#tableWrap [data-editpair]")).find(function(x){return x.parentElement.querySelector("[data-mail]");}); if(!b) return false; b.click(); return getComputedStyle(document.getElementById("mailOverlay")).display==="flex";})()')
+                check('mail editor opens from pair', opened)
+                edit_pref = json.loads(ev('''(function(){return JSON.stringify({
+                  to:document.getElementById("meTo").value,
+                  sel:document.querySelectorAll("#meFileList [data-mefile]:checked").length,
+                  subj:document.getElementById("meSubject").value,
+                  text:document.getElementById("meText").value
+                });})()'''))
+                check('mail editor prefilled with pair recipients and files',
+                      '@' in edit_pref['to'] and edit_pref['sel'] >= 1 and len(edit_pref['subj']) > 0 and len(edit_pref['text']) > 0,
+                      str(edit_pref)[:200])
+                picked = json.loads(ev('''(function(){
+                  var toEl=document.getElementById("meTo");
+                  var email=document.getElementById("mePickWhich").value||toEl.value.split(",")[0].trim();
+                  toEl.value=email;
+                  toEl.dispatchEvent(new Event("input"));
+                  document.getElementById("meClearAll").click();
+                  document.getElementById("mePickRecipient").click();
+                  return JSON.stringify({email:email,sel:document.querySelectorAll("#meFileList [data-mefile]:checked").length});
+                })()'''))
+                check('mail editor picks files for a specific recipient',
+                      picked['sel'] >= 1 and '@' in str(picked['email']), str(picked))
+                ev('document.getElementById("meClose").click()')
+                ev('document.getElementById("composeBtn").click()')
+                edit_all = int(ev('document.querySelectorAll("#meFileList [data-mefile]").length'))
+                check('manual mail editor lists all archive files', edit_all == len(files), f'{edit_all} vs {len(files)}')
+                sel_name = ev('''(function(){
+                  document.getElementById("meClearAll").click();
+                  var toEl=document.getElementById("meTo");
+                  toEl.value="user@example.com";
+                  toEl.dispatchEvent(new Event("input"));
+                  document.getElementById("meSubject").value="Edited subject";
+                  document.getElementById("meText").value="Edited body text";
+                  var cb=document.querySelector("#meFileList [data-mefile]");
+                  cb.checked=true;
+                  cb.dispatchEvent(new Event("change",{bubbles:true}));
+                  return cb.getAttribute("data-mefile");
+                })()''')
+                before_dl = set(os.listdir(dl))
+                ev('document.getElementById("meBuildBtn").click()')
+                edited_eml = None
+                deadline = time.time() + 60
+                while time.time() < deadline and edited_eml is None:
+                    time.sleep(0.5)
+                    for f in os.listdir(dl):
+                        if f.endswith('.eml') and f not in before_dl:
+                            edited_eml = os.path.join(dl, f)
+                            break
+                check('edited .eml downloaded', edited_eml is not None)
+                if edited_eml:
+                    emsg = email.message_from_bytes(open(edited_eml, 'rb').read())
+                    subj = str(email.header.make_header(email.header.decode_header(emsg['Subject'])))
+                    check('edited .eml keeps test mode and custom subject',
+                          str(emsg['To']) == 'test' and str(emsg['X-Unsent']) == '1'
+                          and 'user@example.com' in str(emsg['X-Original-To'])
+                          and 'Edited subject' in subj,
+                          f'{emsg["To"]} | {emsg["X-Original-To"]} | {subj}')
+                    eatts = [att_info(p) for p in emsg.walk() if p.get_filename()]
+                    sel_path = next((f for f in files if os.path.basename(f) == sel_name), None)
+                    ok_edited = (len(eatts) == 1 and sel_path is not None
+                                 and eatts[0][0] == os.path.basename(sel_path)
+                                 and hashlib.sha256(eatts[0][1]).hexdigest() == hashlib.sha256(open(sel_path, 'rb').read()).hexdigest())
+                    check('edited .eml attachment equals selected file', ok_edited,
+                          f'{len(eatts)} / {sel_name}')
         else:
             print('SKIP: data (registry/archive) not found — data checks skipped')
 

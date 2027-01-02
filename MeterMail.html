@@ -119,6 +119,21 @@
   #tplBody label{font-size:12.5px;color:var(--muted);margin-top:8px}
   #tplBody input[type=text],#tplBody textarea{border:1px solid var(--line);border-radius:7px;padding:8px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;width:100%;color:var(--text)}
   #tplPreview{background:var(--preview-bg);border:1px solid var(--line);border-radius:7px;padding:10px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;margin:0}
+  /* mail editor modal */
+  #mailOverlay{position:fixed;inset:0;background:rgba(15,23,32,.55);display:flex;align-items:center;justify-content:center;z-index:62;padding:20px}
+  #modal3{background:var(--card);border-radius:12px;width:min(940px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+  #meBody{padding:16px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+  #meBody>label{font-size:12.5px;color:var(--muted);margin-top:8px}
+  #meBody input[type=text],#meBody textarea{border:1px solid var(--line);border-radius:7px;padding:8px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;width:100%;color:var(--text)}
+  .me-files-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .me-files-head input[type=search]{flex:1;min-width:180px}
+  .me-files{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px;background:var(--card)}
+  .me-file{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer}
+  .me-file:last-child{border-bottom:none}
+  .me-file:hover{background:var(--row-hover)}
+  .me-file input{margin-top:2px}
+  .me-file .me-fname{word-break:break-word}
+  .me-file .me-meta{color:var(--muted);font-size:11.5px;margin-top:2px;word-break:break-word}
   .testbanner{background:var(--warn-soft);color:var(--warn);border-radius:7px;padding:6px 12px;font-size:13px;margin:0 0 10px}
   /* header and slide-out menu */
   .headrow{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
@@ -257,6 +272,7 @@
       <p class="hint">Письмо с получателями из реестра, темой, текстом и вложенным XLSX. Файл .eml открывается в почтовой программе — остаётся нажать «Отправить».</p>
       <div class="pickrow">
         <button class="btn" id="tplBtn">Шаблон письма…</button>
+        <button class="btn" id="composeBtn">Письмо вручную…</button>
         <button class="btn" id="zipAllBtn" disabled>Все письма (ZIP)</button>
         <button class="btn" id="zipGroupsBtn" disabled>По потребителям (ZIP)</button>
       </div>
@@ -502,6 +518,7 @@
         <p>Кнопка <b>«Письмо»</b> у пары или у группы (вкладка «Письма по потребителям») сохраняет файл <b>.eml</b> с получателями из реестра, темой и текстом из шаблона и нужными XLSX во вложении. Одинаковый набор получателей — одно письмо со всеми файлами. Месяц и период подставляются из имён файлов. Письма не формируются для файлов без адресов и для неоднозначных пар (несколько совпадений в реестре).</p>
         <ul>
           <li><b>Шаблон письма…</b> — редактируемые тема/текст/отправитель с подстановками ({абонент}, {месяц}, {год}, {период}, {файлы}, {почта_участка}…). Сохраняется в браузере; «Сбросить к стандартному» вернёт исходный.</li>
+          <li><b>Изменить</b> у пары или группы (и <b>Письмо вручную…</b> в карточке писем) — редактирование получателей, темы, текста и самостоятельный выбор файлов-вложений: поставить любые галочки, отфильтровать список поиском или выбрать получателя из списка и нажать «Выбрать файлы получателя». Получатели из поля «Получатели» подставляются в письмо, вложения — только отмеченные файлы.</li>
           <li><b>Тестовый режим</b> — все письма уходят только на test (адрес можно поменять). Исходные получатели сохраняются в заголовке X-Original-To.</li>
           <li><b>Лимит вложений</b> (по умолчанию 25) — большая группа автоматически бьётся на письма «часть k/N», части упаковываются в один ZIP.</li>
           <li><b>Все письма (ZIP)</b> — по одному письму на каждую пару; <b>По потребителям (ZIP)</b> — по одному на группу.</li>
@@ -625,6 +642,37 @@
     </div>
   </div>
 </div>
+<div id="mailOverlay" style="display:none" role="dialog" aria-modal="true" aria-label="Редактирование письма">
+  <div id="modal3">
+    <div id="mHead2">
+      <div style="font-weight:600;flex:1" id="meTitle">Редактирование письма</div>
+      <button class="btn small primary" id="meBuildBtn">Скачать .eml</button>
+      <button class="btn small" id="meClose">Закрыть ✕</button>
+    </div>
+    <div id="meBody">
+      <label>Получатели (To, через запятую)</label>
+      <input type="text" id="meTo" placeholder="user@example.com, ...">
+      <label>Отправитель (From, необязательно)</label>
+      <input type="text" id="meFrom" placeholder="Отдел учёта &lt;uchet@example.ru&gt;">
+      <label>Тема письма</label>
+      <input type="text" id="meSubject">
+      <label>Текст письма</label>
+      <textarea id="meText" rows="7"></textarea>
+      <div class="hint" style="margin-top:4px">Подстановки: <b>{абонент} {месяц} {год} {период} {участок} {точка} {тип_пу} {серийный} {файлы} {получатели} {сбыт} {потребитель} {почта_участка}</b>.</div>
+      <div class="me-files-head">
+        <div style="font-weight:600">Файлы во вложении</div>
+        <input type="search" id="meFileSearch" placeholder="Поиск: файл, абонент, участок, адрес, серийный №…">
+        <select id="mePickWhich" title="Получатель из поля «Получатели» для подбора файлов"></select>
+        <button class="btn small" id="mePickRecipient" title="Отметить все файлы, которые по реестру адресованы выбранному получателю">Выбрать файлы получателя</button>
+        <button class="btn small" id="meCheckAll">Выбрать видимые</button>
+        <button class="btn small" id="meClearAll">Снять все</button>
+        <span class="muted" id="meCount"></span>
+      </div>
+      <div id="meFileList" class="me-files"></div>
+      <div class="status" id="meStatus"></div>
+    </div>
+  </div>
+</div>
 <div id="drawerOverlay"></div>
 <aside id="drawer" aria-label="Меню">
   <div class="drawer-head">
@@ -645,7 +693,7 @@
 
 <script id="core">
 /* ================= Core: ZIP, XLSX, registry, matching. No DOM. ================= */
-var APP_VERSION='1.1.0';
+var APP_VERSION='1.2.0';
 
 /* --- minimal XML parser (xlsx is machine-generated XML: no DTD, only standard entities) --- */
 function xmlParse(text){
@@ -812,7 +860,14 @@ async function xlsxRead(buf){
   async function readXml(name){
     if(name in cache) return cache[name];
     var b=await zip.read(name);
-    var doc=b?xmlParse(td.decode(b)):null;
+    var text=b?td.decode(b):'';
+    /* Spreadsheet apps often emit a styled empty cell for every column up to the
+       sheet's full width (tens of thousands per row). Drop them before parsing:
+       they carry no value but would create millions of XML nodes. */
+    if(text && /^xl\/worksheets\//.test(name)){
+      text=text.replace(/<c\b[^>]*\/>/g,'').replace(/<c\b[^>]*>\s*<\/c>/g,'');
+    }
+    var doc=text?xmlParse(text):null;
     if(doc && doc.children.length) doc=doc.children[0]; /* root element instead of the #doc wrapper */
     cache[name]=doc;
     return doc;
@@ -2117,6 +2172,222 @@ function registryHealth(rows){
     mailStatus('Шаблон сброшен к стандартному.');
   });
 
+  /* --- editable letter: recipients, subject/body, attachment picker --- */
+  var mailEditSelected=new Set(), mailEditQuery='', mailEditFileTitle='';
+  function mailCtxForNames(names,toList){
+    var items=[];
+    (names||[]).forEach(function(n){
+      var p=findPair(n);
+      if(p&&p.candidates.length===1) items.push({pair:p,row:p.candidates[0].row});
+    });
+    var ctx;
+    if(items.length){
+      ctx=mailCtx(items);
+      var namesFirst=(names&&names[0])||items[0].pair.name||'';
+      var pi=periodInfo(namesFirst);
+      if(pi.month){ ctx['месяц']=pi.month; ctx['год']=pi.year; ctx['период']=pi.period; }
+      if(names&&names.length) ctx['файлы']=names.join('\n');
+    } else {
+      var periodName=(names&&names[0])||(state.files[0]&&state.files[0].name)||'';
+      var pi2=periodInfo(periodName);
+      ctx={
+        'абонент':'—','месяц':pi2.month,'год':pi2.year,'период':pi2.period,
+        'участок':'','точка':'','тип_пу':'','серийный':'',
+        'файлы':(names||[]).join('\n'),'получатели':'',
+        'сбыт':'','потребитель':'','почта_участка':''
+      };
+    }
+    if(toList&&toList.length) ctx['получатели']=toList.join(', ');
+    return ctx;
+  }
+  function mailEditorRows(){
+    return state.files.map(function(f){
+      var p=findPair(f.name);
+      var row=(p&&p.candidates.length===1)?p.candidates[0].row:null;
+      var meta='';
+      if(row){
+        var parts=[];
+        if(row.abonent) parts.push(row.abonent);
+        if(row.uch) parts.push(row.uch);
+        if(row.serialRaw) parts.push(row.serialRaw);
+        var rec=recipientsOfRows([row]);
+        if(rec.length) parts.push(rec.join(', '));
+        meta=parts.join(' · ');
+      } else if(p&&p.candidates.length>1) meta='несколько совпадений в реестре';
+      else meta='нет пары в реестре';
+      return {name:f.name,base:stripDates(f.name),meta:meta,hay:(f.name+' '+(row?rowHay(row):'')).toLowerCase()};
+    });
+  }
+  function updateMailEditorCount(){
+    var shown=$('meFileList')?$('meFileList').querySelectorAll('[data-mefile]').length:0;
+    $('meCount').textContent='Выбрано: '+mailEditSelected.size+' из '+state.files.length+(mailEditQuery?' · показано: '+shown:'');
+  }
+  function renderMailEditorFiles(){
+    var list=$('meFileList');
+    if(!list) return;
+    var rows=mailEditorRows().filter(function(x){ return !mailEditQuery || x.hay.indexOf(mailEditQuery)>=0; });
+    var html=rows.map(function(x){
+      var checked=mailEditSelected.has(x.name);
+      return '<label class="me-file"><input type="checkbox" data-mefile="'+esc(x.name)+'"'+(checked?' checked':'')+'>'
+        +'<span><div class="me-fname">'+esc(x.base)+'</div><div class="me-meta">'+esc(x.meta)+'</div></span></label>';
+    }).join('');
+    if(!rows.length) html='<div class="empty" style="padding:16px">Файлы не найдены.</div>';
+    list.innerHTML=html;
+    updateMailEditorCount();
+  }
+  function updateMailEditorRecipients(){
+    var cur=$('mePickWhich').value;
+    var emails=extractEmails($('meTo').value);
+    var opts='<option value="">— получатель —</option>';
+    emails.forEach(function(e){
+      opts+='<option value="'+esc(e)+'"'+(e.toLowerCase()===String(cur).toLowerCase()?' selected':'')+'>'+esc(e)+'</option>';
+    });
+    $('mePickWhich').innerHTML=opts;
+    if(emails.length===1) $('mePickWhich').value=emails[0];
+  }
+  function openMailEditor(opts){
+    if(!state.registry || !state.files.length){ toast('Сначала загрузите источники.'); return; }
+    opts=opts||{};
+    var names=[], title='Письмо вручную', toList=[];
+    if(opts.groupKey){
+      var g=findGroup(opts.groupKey);
+      if(!g){ toast('Группа не найдена.'); return; }
+      names=g.items.map(function(it){ return it.pair.name; });
+      toList=g.recips.slice();
+      mailEditFileTitle=g.title;
+      title='Редактирование письма: '+g.title;
+    } else if(opts.pairName){
+      var p=findPair(opts.pairName);
+      if(!p){ toast('Файл не найден.'); return; }
+      names=[p.name];
+      if(p.candidates.length===1){
+        toList=recipientsOfRows([p.candidates[0].row]);
+        mailEditFileTitle=p.candidates[0].row.abonent||p.base;
+      } else mailEditFileTitle=p.base;
+      title='Редактирование письма: '+mailEditFileTitle;
+    } else {
+      mailEditFileTitle='';
+    }
+    mailEditSelected=new Set(names);
+    mailEditQuery='';
+    var ctx=mailCtxForNames(names,toList);
+    $('meTitle').textContent=title;
+    $('meTo').value=toList.join(', ');
+    updateMailEditorRecipients();
+    $('meFrom').value=mailSettings.from||'';
+    $('meSubject').value=renderTemplate(mailSettings.subject,ctx);
+    $('meText').value=renderTemplate(mailSettings.body,ctx);
+    $('meFileSearch').value='';
+    $('meStatus').innerHTML=mailSettings.testMode?'<span style="color:var(--warn)">Тестовый режим: письмо уйдёт только на '+esc(testAddress())+'</span>':'';
+    $('mailOverlay').style.display='flex';
+    renderMailEditorFiles();
+  }
+  function closeMailEditor(){ $('mailOverlay').style.display='none'; }
+  function mailEditStatus(msg,kind){
+    var color=kind==='bad'?'var(--bad)':kind==='ok'?'var(--ok)':kind==='warn'?'var(--warn)':'var(--muted)';
+    $('meStatus').innerHTML=msg?'<span style="color:'+color+'">'+esc(msg)+'</span>':'';
+  }
+  async function buildEditedMail(){
+    if(mailBusy) return;
+    var toList=extractEmails($('meTo').value);
+    if(!toList.length){ mailEditStatus('Укажите хотя бы один email получателя.','bad'); return; }
+    var names=state.files.filter(function(f){ return mailEditSelected.has(f.name); }).map(function(f){ return f.name; });
+    if(!names.length){ mailEditStatus('Выберите хотя бы один файл для вложения.','bad'); return; }
+    mailBusy=true;
+    $('meBuildBtn').disabled=true;
+    try{
+      var subjectTpl=$('meSubject').value, bodyTpl=$('meText').value, from=$('meFrom').value.trim();
+      var fileTitle=mailEditFileTitle||toList[0]||'письмо';
+      var chunks=chunkItems(names), built=[];
+      mailEditStatus('Готовим письмо…');
+      for(var ci=0;ci<chunks.length;ci++){
+        var part=chunks[ci];
+        var ctx=mailCtxForNames(part,toList);
+        var subject=renderTemplate(subjectTpl,ctx)+(chunks.length>1?' — часть '+(ci+1)+'/'+chunks.length:'');
+        var body=renderTemplate(bodyTpl,ctx);
+        var files=[];
+        for(var j=0;j<part.length;j++){
+          var f=fileByName(part[j]);
+          if(f) files.push({name:f.name,data:new Uint8Array(await f.arrayBuffer())});
+        }
+        if(!files.length) throw new Error('Не удалось прочитать выбранные файлы.');
+        var to=mailSettings.testMode?[testAddress()]:toList;
+        var eml=buildEml({
+          to:to,subject:subject,body:body,from:from,files:files,
+          testMode:mailSettings.testMode,originalTo:toList
+        });
+        var pi=periodInfo(part[0]||'');
+        var fname='Письмо - '+sanitize(fileTitle)+(chunks.length>1?' - часть '+(ci+1)+' из '+chunks.length:'')+' - '+pi.month+(pi.year?' '+pi.year:'')+'.eml';
+        built.push({eml:eml,fname:fname,to:to});
+      }
+      if(built.length===1){
+        var b=built[0];
+        downloadBlob(new Blob([b.eml],{type:'message/rfc822'}),b.fname);
+        var msg='Письмо сохранено: '+b.fname+' → '+b.to.join(', ')+(mailSettings.testMode?' (ТЕСТ)':'');
+        mailEditStatus(msg,'ok');
+        mailStatus(msg);
+      } else {
+        var z=zipStore(built.map(function(b){ return {name:b.fname,data:new TextEncoder().encode(b.eml)}; }));
+        var pi0=periodInfo(names[0]||'');
+        var zname='Письмо - '+sanitize(fileTitle)+' - '+pi0.month+(pi0.year?' '+pi0.year:'')+' - части.zip';
+        downloadBlob(new Blob([z],{type:'application/zip'}),zname);
+        var msg2='Файлов больше лимита ('+maxAttach()+'): письмо разбито на '+built.length+' частей и сохранено как ZIP «'+zname+'» → '+built[0].to.join(', ')+(mailSettings.testMode?' (ТЕСТ)':'');
+        mailEditStatus(msg2,'ok');
+        mailStatus(msg2);
+      }
+    }catch(e){
+      showError(e);
+      mailEditStatus('Ошибка: '+e.message,'bad');
+    }
+    $('meBuildBtn').disabled=false;
+    mailBusy=false;
+  }
+  $('composeBtn').addEventListener('click',function(){ openMailEditor({}); });
+  $('meClose').addEventListener('click',closeMailEditor);
+  $('mailOverlay').addEventListener('click',function(ev){ if(ev.target===this) closeMailEditor(); });
+  $('meBuildBtn').addEventListener('click',buildEditedMail);
+  $('meTo').addEventListener('input',updateMailEditorRecipients);
+  $('meFileSearch').addEventListener('input',function(){
+    mailEditQuery=this.value.trim().toLowerCase();
+    renderMailEditorFiles();
+  });
+  $('meFileList').addEventListener('change',function(ev){
+    var cb=ev.target.closest?ev.target.closest('[data-mefile]'):null;
+    if(!cb) return;
+    var name=cb.getAttribute('data-mefile');
+    if(cb.checked) mailEditSelected.add(name); else mailEditSelected.delete(name);
+    updateMailEditorCount();
+  });
+  $('meCheckAll').addEventListener('click',function(){
+    $('meFileList').querySelectorAll('[data-mefile]').forEach(function(cb){
+      cb.checked=true;
+      mailEditSelected.add(cb.getAttribute('data-mefile'));
+    });
+    updateMailEditorCount();
+  });
+  $('meClearAll').addEventListener('click',function(){
+    mailEditSelected.clear();
+    $('meFileList').querySelectorAll('[data-mefile]').forEach(function(cb){ cb.checked=false; });
+    updateMailEditorCount();
+  });
+  $('mePickRecipient').addEventListener('click',function(){
+    var which=String($('mePickWhich').value||'').toLowerCase();
+    if(!which){
+      var emails=extractEmails($('meTo').value);
+      if(emails.length===1) which=emails[0].toLowerCase();
+      else { mailEditStatus('Выберите получателя в списке рядом с кнопкой.','warn'); return; }
+    }
+    var added=0;
+    state.result.pairs.forEach(function(p){
+      if(p.candidates.length!==1) return;
+      var rec=recipientsOfRows([p.candidates[0].row]).map(function(x){ return x.toLowerCase(); });
+      if(rec.indexOf(which)>=0 && !mailEditSelected.has(p.name)){ mailEditSelected.add(p.name); added++; }
+    });
+    renderMailEditorFiles();
+    if(added) mailEditStatus('Файлов получателя '+which+': +'+added+', всего выбрано: '+mailEditSelected.size+'.','ok');
+    else mailEditStatus('Новых файлов для получателя '+which+' не найдено.','warn');
+  });
+
   /* ================= Problems and grouping ================= */
   function fileByName(name){
     for(var i=0;i<state.files.length;i++) if(state.files[i].name===name) return state.files[i];
@@ -2239,6 +2510,7 @@ function registryHealth(rows){
       +'<td class="actions"><button class="btn small" data-view="'+esc(p.name)+'">Просмотр</button> '
       +'<button class="btn small" data-open="'+esc(p.name)+'">Оригинал</button> '
       +(row && !excluded && p.candidates.length===1 && recipientsOfRows([row]).length?'<button class="btn small" data-mail="'+esc(p.name)+'">Письмо</button> ':'')
+      +'<button class="btn small" data-editpair="'+esc(p.name)+'" title="Изменить письмо и выбрать файлы">Изменить</button> '
       +(row?'<button class="btn small" data-detail="'+row.r+'">Карточка</button> ':'')
       +(row?'<button class="btn small" data-exclude="'+row.r+'">'+(excluded?'Вернуть':'Исключить')+'</button> ':'')
       +(p.candidates.length!==1?'<button class="btn small" data-assign="'+esc(p.name)+'">Назначить</button> ':'')
@@ -2276,6 +2548,7 @@ function registryHealth(rows){
         files+='<div class="filelink"><button class="linklike" data-view="'+esc(p.name)+'" title="'+esc(p.name)+'">'+esc(p.base)+'</button>'
           +'<div class="actions"><button class="btn small" data-open="'+esc(p.name)+'">Оригинал</button> '
           +(canMail?'<button class="btn small" data-mail="'+esc(p.name)+'">Письмо</button> ':'')
+          +'<button class="btn small" data-editpair="'+esc(p.name)+'" title="Изменить письмо и выбрать файлы">Изменить</button> '
           +'<button class="btn small" data-exclude="'+r.r+'">'+(isExcluded(r)?'Вернуть':'Исключить')+'</button>'
           +'</div></div>';
       });
@@ -2339,6 +2612,7 @@ function registryHealth(rows){
         +'<td class="num">'+fmtSize(g.bytes)+'</td>'
         +'<td>'+esc(pi.month+(pi.year?' '+pi.year:''))+'</td>'
         +'<td class="actions"><button class="btn small" data-mailgroup="'+encodeURIComponent(g.key)+'">Письмо</button> '
+        +'<button class="btn small" data-editgroup="'+encodeURIComponent(g.key)+'" title="Изменить получателей, тему, текст и выбрать файлы">Изменить</button> '
         +'<button class="btn small" data-gfiles="'+encodeURIComponent(g.key)+'">Файлы ('+g.items.length+')</button></td></tr>';
     });
     html+='</tbody></table>';
@@ -2450,6 +2724,7 @@ function registryHealth(rows){
     if(t.tagName!=='BUTTON') return;
     var v=t.getAttribute('data-view'), o=t.getAttribute('data-open'), d=t.getAttribute('data-detail'),
         ml=t.getAttribute('data-mail'), mg=t.getAttribute('data-mailgroup'), gf=t.getAttribute('data-gfiles'),
+        eg=t.getAttribute('data-editgroup'), ep=t.getAttribute('data-editpair'),
         ex=t.getAttribute('data-exclude'), asg=t.getAttribute('data-assign'), rst=t.getAttribute('data-resetassign');
     if(v){ var f=fileByName(v); if(f) openViewer(f); }
     else if(o){ var f2=fileByName(o); if(f2) downloadFile(f2); }
@@ -2465,6 +2740,8 @@ function registryHealth(rows){
       if(p&&p.candidates.length===1) sendMail([{pair:p,row:p.candidates[0].row}],p.candidates[0].row.abonent||p.base);
     }
     else if(mg){ var g=findGroup(decodeURIComponent(mg)); if(g) sendMail(g.items,g.title); }
+    else if(eg){ openMailEditor({groupKey:decodeURIComponent(eg)}); }
+    else if(ep){ openMailEditor({pairName:ep}); }
     else if(gf){ var g2=findGroup(decodeURIComponent(gf)); if(g2) openGroupFiles(g2); }
   });
   $('tableWrap').addEventListener('change',function(ev){
@@ -2487,7 +2764,7 @@ function registryHealth(rows){
   function closeModal(){ $('overlay').style.display='none'; $('mBody').innerHTML=''; modalFile=null; assigningPair=null; }
   $('mClose').addEventListener('click',closeModal);
   $('overlay').addEventListener('click',function(ev){ if(ev.target===this) closeModal(); });
-  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ closeModal(); closeDrawer(); closeDash(); closeHelp(); $('tplOverlay').style.display='none'; } });
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ closeModal(); closeDrawer(); closeDash(); closeHelp(); $('tplOverlay').style.display='none'; $('mailOverlay').style.display='none'; } });
   $('mDownload').addEventListener('click',function(){ if(modalFile) downloadFile(modalFile); });
 
   /* Manual file-to-row assignment (persisted in localStorage). */

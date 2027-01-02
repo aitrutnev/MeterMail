@@ -52,6 +52,7 @@ Without data, data-dependent checks are skipped (`SKIP`) and structural checks r
 
 Structure and security (always):
 - page title `MeterMail`, default test address `test`;
+- manual mail editor controls present (compose button, modal, file picker);
 - menu order: start page, main table, problem dashboard, help, refresh;
 - help page: 8 steps, 6 diagrams, only tutorial emails `@example.com/.ru`;
 - Escape closes the help page; theme toggle switches the dark class and keeps controls/diagrams readable; footer shows the app version;
@@ -74,6 +75,9 @@ With data (when registry and archive are found):
 - refresh opens no file picker and preserves matches;
 - mail in test mode: `.eml` downloaded, `To: test`, `X-Unsent: 1`,
   `X-Original-To` preserved, attachments byte-identical to originals with matching names;
+- editable letter modal: opens from a pair, prefilled with recipients/files,
+  picks files for a specific recipient, lists all archive files, and builds an
+  edited `.eml` whose attachment equals the selected file;
 - no JS exceptions during the whole run.
 
 Exit codes: `0` — all checks passed, `1` — some FAIL, `2` — environment problem
