@@ -79,9 +79,10 @@ With data (when registry and archive are found):
   picks files for a specific recipient, lists all archive files, and builds an
   edited `.eml` whose attachment equals the selected file;
 - mail tab is the default view in one-letter-per-recipient mode: each email
-  address appears in exactly one group;
-- searching recipients/abonents filters the consumer list and the consumer ZIP
-  export contains only the found groups;
+  address appears in exactly one group; three visible mode buttons switch the
+  table and its caption (registry rows / same recipients / per recipient);
+- searching recipients/abonents filters the table and the ZIP export contains
+  only the found letters;
 - no JS exceptions during the whole run.
 
 Exit codes: `0` — all checks passed, `1` — some FAIL, `2` — environment problem

@@ -4,7 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>MeterMail</title>
+<script>
+/* On the hosted site always open a fresh copy: add a one-time query token on
+   navigation and clean it from the address bar after loading. Local file://
+   copies are opened straight from disk and do not need this. */
+(function(){
+  if(location.protocol!=='http:'&&location.protocol!=='https:') return;
+  try{
+    var u=new URL(location.href);
+    if(u.searchParams.has('_mm')){
+      u.searchParams.delete('_mm');
+      history.replaceState(null,'',u.pathname+u.search+u.hash);
+    } else {
+      u.searchParams.set('_mm',Date.now().toString(36));
+      location.replace(u.toString());
+    }
+  }catch(e){}
+})();
+</script>
 <style>
   :root{
     --bg:#f4f6f9; --card:#ffffff; --line:#dde3ea; --text:#1c2733; --muted:#68788c;
@@ -135,6 +156,16 @@
   .me-file .me-fname{word-break:break-word}
   .me-file .me-meta{color:var(--muted);font-size:11.5px;margin-top:2px;word-break:break-word}
   .testbanner{background:var(--warn-soft);color:var(--warn);border-radius:7px;padding:6px 12px;font-size:13px;margin:0 0 10px}
+  .modepick{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:0 0 12px}
+  .modepick-title{width:100%;font-size:12.5px;color:var(--muted);margin-bottom:2px}
+  .modebtn{flex:1;min-width:190px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:9px;padding:9px 12px;cursor:pointer;font-size:13px}
+  .modebtn b{display:block;font-size:13.5px;margin-bottom:2px}
+  .modebtn span{color:var(--muted);font-size:11.5px}
+  .modebtn:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .modebtn.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+  .modebtn.active b{color:var(--accent)}
+  .mail-mode-caption{background:var(--accent-soft);color:var(--accent);border-radius:7px;padding:8px 12px;font-size:13px;margin:0 0 10px}
+  .mail-mode-caption .muted{color:var(--text);opacity:.75}
   /* header and slide-out menu */
   .headrow{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
   #appTitle{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -269,12 +300,17 @@
   <section id="mailControls" style="display:none">
     <div class="card" id="mailCard">
       <h2>3. Готовые письма (.eml)</h2>
-      <p class="hint">Письмо с получателями из реестра, темой, текстом и вложенным XLSX. Основной режим: каждому адресу — одно письмо со всеми его файлами. Файл .eml открывается в почтовой программе — остаётся нажать «Отправить».</p>
+      <p class="hint">Одна строка таблицы — одно письмо. Кнопка «Скачать письма (ZIP)» выгружает ровно то, что сейчас в таблице, с учётом выбранного режима и поиска. Файл .eml открывается в почтовой программе — остаётся нажать «Отправить».</p>
+      <div class="modepick" id="mailModePicker" role="group" aria-label="Режим выгрузки">
+        <div class="modepick-title">Режим выгрузки</div>
+        <button type="button" class="modebtn" data-mailmode="row"><b>Как реестр</b><span>одно письмо на строку реестра</span></button>
+        <button type="button" class="modebtn" data-mailmode="recipients"><b>Одинаковые получатели</b><span>одно письмо на полный набор адресов</span></button>
+        <button type="button" class="modebtn" data-mailmode="recipient"><b>Каждый получатель</b><span>одно письмо со всеми его файлами</span></button>
+      </div>
       <div class="pickrow">
+        <button class="btn primary" id="zipGroupsBtn" disabled title="Скачивает ровно те письма, которые показаны в таблице ниже">Скачать письма (ZIP)</button>
         <button class="btn" id="tplBtn">Шаблон письма…</button>
-        <button class="btn" id="composeBtn">Письмо вручную…</button>
-        <button class="btn" id="zipAllBtn" disabled title="Все письма по парам; если в поиске задан фильтр — только по найденным файлам">Все письма (ZIP)</button>
-        <button class="btn" id="zipGroupsBtn" disabled title="Письма по группам получателей; если в поиске задан получатель/абонент/файл — только по найденным группам">По потребителям (ZIP)</button>
+        <button class="btn" id="composeBtn">Создать письмо вручную…</button>
       </div>
       <div class="pickrow" style="margin-top:10px">
         <label style="display:flex;gap:6px;align-items:center;font-size:13.5px;cursor:pointer">
@@ -515,13 +551,18 @@
       <div class="stepnum">6</div>
       <div class="stepbody">
         <h3>Готовые письма</h3>
-        <p>Вкладка <b>«Письма по потребителям»</b> открывается первой — это основной результат работы приложения. Основной режим группировки — <b>по каждому получателю</b>: один адрес получает ровно одно письмо, в которое собраны все файлы из всех строк реестра, где этот адрес указан (сбыт, потребитель, почта участка, доп. адреса). Так каждый получатель получает минимальное число писем. Дополнительно можно переключить группировку на «по набору получателей» (одно письмо на одинаковый набор адресов) или «по абоненту». Кнопка <b>«Письмо»</b> у пары или у группы сохраняет файл <b>.eml</b> с получателями из реестра, темой и текстом из шаблона и нужными XLSX во вложении. Месяц и период подставляются из имён файлов. Письма не формируются для файлов без адресов и для неоднозначных пар (несколько совпадений в реестре). Поиск по получателю, абоненту или файлу фильтрует список групп, а кнопка <b>«По потребителям (ZIP)»</b> в этом случае выгружает письма только по найденным группам.</p>
+        <p>Вкладка <b>«Письма по потребителям»</b> открывается первой — это основной результат работы приложения. Одна строка таблицы — одно письмо. Режим выбирается крупными кнопками «Режим выгрузки» вверху карточки, а таблица показывает выбранный режим и его письма:</p>
+        <ul>
+          <li><b>как реестр</b> — одно письмо на строку реестра (все файлы этой строки вместе);</li>
+          <li><b>одинаковые получатели</b> — строки с полностью одинаковым набором адресов объединяются в одно письмо;</li>
+          <li><b>каждый получатель</b> — один адрес получает ровно одно письмо со всеми файлами из всех строк реестра, где он указан (сбыт, потребитель, почта участка, доп. адреса) — минимальное число писем.</li>
+        </ul>
+        <p>Кнопка <b>«Скачать письма (ZIP)»</b> выгружает ровно то, что показано в таблице, с учётом выбранного режима и поиска. Поиск по получателю, абоненту, строке или файлу фильтрует таблицу и ZIP. Кнопка <b>«Скачать .eml»</b> у строки сохраняет одно письмо. Месяц и период подставляются из имён файлов. Письма не формируются для файлов без адресов и для неоднозначных пар (несколько совпадений в реестре).</p>
         <ul>
           <li><b>Шаблон письма…</b> — редактируемые тема/текст/отправитель с подстановками ({абонент}, {месяц}, {год}, {период}, {файлы}, {почта_участка}…). Сохраняется в браузере; «Сбросить к стандартному» вернёт исходный.</li>
-          <li><b>Изменить</b> у пары или группы (и <b>Письмо вручную…</b> в карточке писем) — редактирование получателей, темы, текста и самостоятельный выбор файлов-вложений: поставить любые галочки, отфильтровать список поиском или выбрать получателя из списка и нажать «Выбрать файлы получателя». Получатели из поля «Получатели» подставляются в письмо, вложения — только отмеченные файлы.</li>
+          <li><b>Изменить…</b> у пары или строки (и <b>Создать письмо вручную…</b> в карточке писем) — редактирование получателей, темы, текста и самостоятельный выбор файлов-вложений: поставить любые галочки, отфильтровать список поиском или выбрать получателя из списка и нажать «Выбрать файлы получателя». Получатели из поля «Получатели» подставляются в письмо, вложения — только отмеченные файлы.</li>
           <li><b>Тестовый режим</b> — все письма уходят только на test (адрес можно поменять). Исходные получатели сохраняются в заголовке X-Original-To.</li>
           <li><b>Лимит вложений</b> (по умолчанию 25) — большая группа автоматически бьётся на письма «часть k/N», части упаковываются в один ZIP.</li>
-          <li><b>Все письма (ZIP)</b> — по одному письму на каждую пару; <b>По потребителям (ZIP)</b> — по одному на группу.</li>
           <li><b>Открытие:</b> классический Outlook (Windows) и Thunderbird открывают .eml как черновик с кнопкой «Отправить» (заголовок X-Unsent: 1). Новый Outlook — обычно так же, зависит от версии и политик. Outlook для Mac / Apple Mail — только чтение, используйте «Переслать».</li>
         </ul>
         <svg viewBox="0 0 640 235" role="img" aria-label="Схема формирования письма">
@@ -693,7 +734,7 @@
 
 <script id="core">
 /* ================= Core: ZIP, XLSX, registry, matching. No DOM. ================= */
-var APP_VERSION='1.3.0';
+var APP_VERSION='1.6.0';
 
 /* --- minimal XML parser (xlsx is machine-generated XML: no DTD, only standard entities) --- */
 function xmlParse(text){
@@ -1820,7 +1861,7 @@ function registryHealth(rows){
       $('summary').style.display='none';
       $('results').style.display='none';
       $('mailControls').style.display='none';
-      $('zipAllBtn').disabled=true; $('zipGroupsBtn').disabled=true;
+      $('zipGroupsBtn').disabled=true;
       updateLoadedUI();
       showError(e);
       throw e;
@@ -1867,7 +1908,6 @@ function registryHealth(rows){
     }
     $('summary').style.display='block';
     $('results').style.display='block';
-    $('zipAllBtn').disabled=false;
     $('zipGroupsBtn').disabled=false;
     updateTestBanner();
     render();
@@ -1949,6 +1989,16 @@ function registryHealth(rows){
       if(isExcluded(row)) return;
       var recips=recipientsOfRows([row]);
       if(!recips.length) return;
+      if(mode==='row'){
+        /* One letter per registry row: all files matched to that row go together. */
+        var rk='row:'+row.r;
+        if(!map.has(rk)) map.set(rk,{key:rk,label:'Строка '+row.r,mode:mode,items:[],recips:[],abonents:new Set()});
+        var rg=map.get(rk);
+        rg.items.push({pair:p,row:row});
+        if(row.abonent) rg.abonents.add(row.abonent.trim());
+        recips.forEach(function(e){ if(rg.recips.indexOf(e)<0) rg.recips.push(e); });
+        return;
+      }
       if(mode==='recipient'){
         /* One letter per email address: every recipient gets all files of all
            registry rows where that address occurs. */
@@ -1961,14 +2011,8 @@ function registryHealth(rows){
         });
         return;
       }
-      var key,label;
-      if(mode==='abonent'){
-        key=row.abonent?('a:'+norm(row.abonent)):('a:row'+row.r);
-        label=row.abonent||('Строка '+row.r+' (абонент не указан)');
-      } else {
-        key='r:'+recips.join(',');
-        label=recips.join(', ');
-      }
+      /* Exact same set of recipients -> one letter. */
+      var key='r:'+recips.join(','), label=recips.join(', ');
       if(!map.has(key)) map.set(key,{key:key,label:label,mode:mode,items:[],recips:[],abonents:new Set()});
       var g=map.get(key);
       g.items.push({pair:p,row:row});
@@ -1978,9 +2022,20 @@ function registryHealth(rows){
     var arr=Array.from(map.values());
     arr.forEach(function(g){
       g.abonentList=Array.from(g.abonents);
-      g.title=g.mode==='recipients'?(g.abonentList.length===1?g.abonentList[0]:g.abonentList.length+' абонентов'):g.label;
+      var rset=new Set();
+      g.items.forEach(function(it){ rset.add(it.row.r); });
+      g.rowNums=Array.from(rset).sort(function(a,b){ return a-b; });
+      if(g.mode==='row'){
+        var r0=g.items[0].row;
+        g.title=r0.abonent||('Строка '+r0.r);
+      } else if(g.mode==='recipients'){
+        g.title=g.abonentList.length===1?g.abonentList[0]:(g.abonentList.length?g.abonentList[0]+' и др.':g.label);
+      } else {
+        g.title=g.label;
+      }
     });
-    arr.sort(function(a,b){ return a.title.localeCompare(b.title,'ru'); });
+    if(mode==='row') arr.sort(function(a,b){ return a.rowNums[0]-b.rowNums[0]; });
+    else arr.sort(function(a,b){ return a.title.localeCompare(b.title,'ru'); });
     return arr;
   }
   function testAddress(){
@@ -2059,10 +2114,10 @@ function registryHealth(rows){
     }catch(e){ showError(e); mailStatus('Ошибка: '+e.message,'bad'); }
     mailBusy=false;
   }
-  async function zipMails(mode){
+  async function zipMails(){
     if(mailBusy || !state.result) return;
     mailBusy=true;
-    $('zipAllBtn').disabled=true; $('zipGroupsBtn').disabled=true;
+    $('zipGroupsBtn').disabled=true;
     try{
       var units=[], skipped=0;
       var q=state.search;
@@ -2070,20 +2125,10 @@ function registryHealth(rows){
       matchedPairs.forEach(function(p){
         if(p.candidates.length!==1 || !recipientsOfRows([p.candidates[0].row]).length || isExcluded(p.candidates[0].row)) skipped++;
       });
-      if(mode==='pairs'){
-        state.result.pairs.forEach(function(p){
-          if(p.candidates.length!==1) return;
-          if(q && pairHay(p).indexOf(q)<0) return;
-          if(!recipientsOfRows([p.candidates[0].row]).length) return;
-          if(isExcluded(p.candidates[0].row)) return;
-          units.push({items:[{pair:p,row:p.candidates[0].row}],title:p.candidates[0].row.abonent||p.base,partIdx:0,partCount:1});
-        });
-      } else {
-        mailGroupsFiltered(q).forEach(function(g){
-          var chunks=chunkItems(g.items);
-          chunks.forEach(function(c,i){ units.push({items:c,title:g.title,recipients:g.recips,partIdx:i,partCount:chunks.length}); });
-        });
-      }
+      mailGroupsFiltered(q).forEach(function(g){
+        var chunks=chunkItems(g.items);
+        chunks.forEach(function(c,i){ units.push({items:c,title:g.title,recipients:g.recips,partIdx:i,partCount:chunks.length}); });
+      });
       if(!units.length){
         throw new Error(q?'По фильтру «'+q+'» нет писем для формирования.':'Нет писем для формирования: все файлы без адресов или сопоставлены неоднозначно.');
       }
@@ -2096,15 +2141,14 @@ function registryHealth(rows){
         if(i%10===0) await new Promise(function(r){ setTimeout(r,0); });
       }
       var zip=zipStore(out);
-      var zname=(mode==='pairs'?'Письма по парам':'Письма по потребителям')+' - '+($('stPeriod').textContent||'')+'.zip';
+      var zname='Письма - '+($('stPeriod').textContent||'')+'.zip';
       downloadBlob(new Blob([zip],{type:'application/zip'}),zname);
       mailStatus('ZIP сохранён: '+zname+' (писем: '+out.length+').'+(q?' Фильтр: «'+q+'».':'')+(skipped?' Пропущено файлов (нет адресов или несколько совпадений): '+skipped+'.':'')+(mailSettings.testMode?' ТЕСТОВЫЙ РЕЖИМ: все получатели — '+testAddress():''));
     }catch(e){ showError(e); mailStatus('Ошибка: '+e.message,'bad'); }
-    $('zipAllBtn').disabled=false; $('zipGroupsBtn').disabled=false;
+    $('zipGroupsBtn').disabled=false;
     mailBusy=false;
   }
-  $('zipAllBtn').addEventListener('click',function(){ zipMails('pairs'); });
-  $('zipGroupsBtn').addEventListener('click',function(){ zipMails('groups'); });
+  $('zipGroupsBtn').addEventListener('click',function(){ zipMails(); });
 
   /* --- test mode --- */
   $('testMode').checked=mailSettings.testMode;
@@ -2525,8 +2569,8 @@ function registryHealth(rows){
       +'<td>'+probsHtml(probs)+'</td>'
       +'<td class="actions"><button class="btn small" data-view="'+esc(p.name)+'">Просмотр</button> '
       +'<button class="btn small" data-open="'+esc(p.name)+'">Оригинал</button> '
-      +(row && !excluded && p.candidates.length===1 && recipientsOfRows([row]).length?'<button class="btn small" data-mail="'+esc(p.name)+'">Письмо</button> ':'')
-      +'<button class="btn small" data-editpair="'+esc(p.name)+'" title="Изменить письмо и выбрать файлы">Изменить</button> '
+      +(row && !excluded && p.candidates.length===1 && recipientsOfRows([row]).length?'<button class="btn small" data-mail="'+esc(p.name)+'">Скачать .eml</button> ':'')
+      +'<button class="btn small" data-editpair="'+esc(p.name)+'" title="Изменить письмо и выбрать файлы">Изменить…</button> '
       +(row?'<button class="btn small" data-detail="'+row.r+'">Карточка</button> ':'')
       +(row?'<button class="btn small" data-exclude="'+row.r+'">'+(excluded?'Вернуть':'Исключить')+'</button> ':'')
       +(p.candidates.length!==1?'<button class="btn small" data-assign="'+esc(p.name)+'">Назначить</button> ':'')
@@ -2563,8 +2607,8 @@ function registryHealth(rows){
         var canMail=p.candidates.length===1 && recipientsOfRows([r]).length && !isExcluded(r);
         files+='<div class="filelink"><button class="linklike" data-view="'+esc(p.name)+'" title="'+esc(p.name)+'">'+esc(p.base)+'</button>'
           +'<div class="actions"><button class="btn small" data-open="'+esc(p.name)+'">Оригинал</button> '
-          +(canMail?'<button class="btn small" data-mail="'+esc(p.name)+'">Письмо</button> ':'')
-          +'<button class="btn small" data-editpair="'+esc(p.name)+'" title="Изменить письмо и выбрать файлы">Изменить</button> '
+          +(canMail?'<button class="btn small" data-mail="'+esc(p.name)+'">Скачать .eml</button> ':'')
+          +'<button class="btn small" data-editpair="'+esc(p.name)+'" title="Изменить письмо и выбрать файлы">Изменить…</button> '
           +'<button class="btn small" data-exclude="'+r.r+'">'+(isExcluded(r)?'Вернуть':'Исключить')+'</button>'
           +'</div></div>';
       });
@@ -2597,8 +2641,25 @@ function registryHealth(rows){
       return hay.toLowerCase().indexOf(q)>=0;
     });
   }
+  function updateMailModeUI(){
+    document.querySelectorAll('#mailModePicker [data-mailmode]').forEach(function(b){
+      var on=b.getAttribute('data-mailmode')===state.mailGroupBy;
+      b.classList.toggle('active',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+  $('mailModePicker').addEventListener('click',function(ev){
+    var b=ev.target.closest?ev.target.closest('[data-mailmode]'):null;
+    if(!b) return;
+    state.mailGroupBy=b.getAttribute('data-mailmode');
+    state.tab='mail';
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('active',x.getAttribute('data-tab')==='mail'); });
+    render();
+  });
   function renderMailTab(q){
     var groups=mailGroupsFiltered(q);
+    var mode=state.mailGroupBy;
+    var modeTitle=mode==='row'?'Как реестр — одно письмо на строку':mode==='recipients'?'Одинаковые получатели — одно письмо на полный набор адресов':'Каждый получатель — одно письмо со всеми его файлами';
     var totalMails=0, totalBytes=0, totalGroupFiles=0;
     groups.forEach(function(g){
       totalMails+=chunkItems(g.items).length;
@@ -2622,26 +2683,30 @@ function registryHealth(rows){
     if(healthIssues) html+='<div class="testbanner">Проверьте реестр перед отправкой: дубли серийных номеров — '+health.duplicates.length+', подозрительные адреса — '+health.suspicious.length+', текст вместо email — '+health.badAddresses.length+'. Подробности на дашборде.</div>';
     if(mailSettings.testMode) html+='<div class="testbanner">Тестовый режим: все письма уходят только на '+esc(testAddress())+'</div>';
     if(mailSettings.limitEnabled) html+='<div class="testbanner" style="background:var(--accent-soft);color:var(--accent)">Лимит вложений: не более '+maxAttach()+' на письмо; большие группы разбиваются на части</div>';
-    html+='<div class="toolbar" style="margin:0 0 10px"><span class="muted">Группировка писем:</span>'
-      +'<select id="mailGroupBy">'
-      +'<option value="recipient"'+(state.mailGroupBy==='recipient'?' selected':'')+'>по каждому получателю — одно письмо со всеми его файлами</option>'
-      +'<option value="recipients"'+(state.mailGroupBy==='recipients'?' selected':'')+'>по набору получателей</option>'
-      +'<option value="abonent"'+(state.mailGroupBy==='abonent'?' selected':'')+'>по абоненту</option></select>'
-      +'<span class="muted">Групп: '+groups.length+' · писем будет: '+totalMails+' · вложений: '+totalGroupFiles+' · размер вложений: '+fmtSize(totalBytes)+(excludedCount?' · исключено строк: '+excludedCount:'')+'</span></div>';
-    html+='<table><thead><tr><th>Получатели</th><th>Абоненты</th><th class="num">Файлов</th><th class="num">Размер</th><th>Период</th><th>Действия</th></tr></thead><tbody>';
-    if(!groups.length) html+='<tr><td colspan="6" class="empty">Нет сопоставленных файлов.</td></tr>';
+    html+='<div class="mail-mode-caption" id="mailModeCaption" data-mode="'+esc(mode)+'"><b>Режим выгрузки: '+esc(modeTitle)+'</b>'
+      +'<span class="muted"> · в таблице и в ZIP: '+totalMails+' писем · вложений: '+totalGroupFiles+' · '+fmtSize(totalBytes)+(excludedCount?' · исключено строк: '+excludedCount:'')+'</span></div>';
+    var headRecip=mode==='row'?'Получатели строки':mode==='recipients'?'Получатели (набор)':'Получатель (один адрес)';
+    var headRows=mode==='row'?'Строка реестра / абонент':'Строки реестра / абоненты';
+    html+='<table><thead><tr><th>'+esc(headRecip)+'</th><th>'+esc(headRows)+'</th><th class="num">Файлов</th><th class="num">Размер</th><th>Период</th><th>Действия</th></tr></thead><tbody>';
+    if(!groups.length) html+='<tr><td colspan="6" class="empty">В этом режиме нет писем.</td></tr>';
     groups.forEach(function(g){
       var pi=periodInfo(g.items[0].pair.name);
       var noaddr=!g.recips.length;
       var parts=chunkItems(g.items).length;
+      var nums=g.rowNums||[];
+      var numsShown=nums.slice(0,12).join(', ')+(nums.length>12?' …':'');
+      var numsLabel=(nums.length===1?'строка ':'строки: ')+numsShown;
+      var rowsCell=mode==='row'
+        ?'<b>Строка '+nums[0]+'</b><div class="muted">'+esc(g.abonentList.join('; ')||'(не указан)')+'</div>'
+        :esc(g.abonentList.join('; ')||'(не указан)')+'<div class="muted" title="'+esc(nums.join(', '))+'">'+esc(numsLabel)+'</div>';
       html+='<tr class="'+(noaddr?'problem-hard':'')+'">'
         +'<td class="fname">'+esc(g.recips.join(', ')||'—')+(noaddr?' <span class="badge none">нет адресов</span>':'')+'</td>'
-        +'<td class="fname">'+esc(g.abonentList.join('; ')||'(не указан)')+'</td>'
+        +'<td class="fname">'+rowsCell+'</td>'
         +'<td class="num">'+g.items.length+(parts>1?'<div class="muted">→ '+parts+' писем</div>':'')+'</td>'
         +'<td class="num">'+fmtSize(g.bytes)+'</td>'
         +'<td>'+esc(pi.month+(pi.year?' '+pi.year:''))+'</td>'
-        +'<td class="actions"><button class="btn small" data-mailgroup="'+encodeURIComponent(g.key)+'">Письмо</button> '
-        +'<button class="btn small" data-editgroup="'+encodeURIComponent(g.key)+'" title="Изменить получателей, тему, текст и выбрать файлы">Изменить</button> '
+        +'<td class="actions"><button class="btn small" data-mailgroup="'+encodeURIComponent(g.key)+'">Скачать .eml</button> '
+        +'<button class="btn small" data-editgroup="'+encodeURIComponent(g.key)+'" title="Изменить получателей, тему, текст и выбрать файлы">Изменить…</button> '
         +'<button class="btn small" data-gfiles="'+encodeURIComponent(g.key)+'">Файлы ('+g.items.length+')</button></td></tr>';
     });
     html+='</tbody></table>';
@@ -2649,6 +2714,7 @@ function registryHealth(rows){
   }
 
   function render(){
+    updateMailModeUI();
     var res=state.result;
     if(!res) return;
     var wrap=$('tableWrap');
@@ -2774,7 +2840,6 @@ function registryHealth(rows){
     else if(gf){ var g2=findGroup(decodeURIComponent(gf)); if(g2) openGroupFiles(g2); }
   });
   $('tableWrap').addEventListener('change',function(ev){
-    if(ev.target.id==='mailGroupBy'){ state.mailGroupBy=ev.target.value; render(); }
     if(ev.target.id==='nofileFilter'){ state.nofileFilter=ev.target.value; render(); }
   });
   function downloadFile(file){ downloadBlob(file,file.name); }

@@ -437,13 +437,29 @@ def main():
                 var n=r.querySelector("td.num");
                 if(n && parseInt(n.textContent,10)>1) multiFile++;
               });
-              var sel=document.getElementById("mailGroupBy");
-              return JSON.stringify({mode:sel?sel.value:"",rows:rows.length,bad:bad,emails:emails,multiFile:multiFile});
+              var active=document.querySelector("#mailModePicker .modebtn.active");
+              return JSON.stringify({mode:active?active.getAttribute("data-mailmode"):"",rows:rows.length,bad:bad,emails:emails,multiFile:multiFile});
             })()'''))
             check('default mail mode: one letter per recipient',
                   per_rec['mode'] == 'recipient' and per_rec['rows'] > 0
                   and per_rec['bad'] == 0 and per_rec['emails'] == per_rec['rows'],
                   str(per_rec))
+            modes = json.loads(ev('''(function(){
+              var btns=Array.from(document.querySelectorAll("#mailModePicker [data-mailmode]"));
+              var out={opts:btns.map(function(b){ return b.getAttribute("data-mailmode"); }),captions:true};
+              out.opts.forEach(function(m){
+                var b=btns.filter(function(x){ return x.getAttribute("data-mailmode")===m; })[0];
+                b.click();
+                out[m]=document.querySelectorAll("#tableWrap tbody tr").length;
+                var cap=document.getElementById("mailModeCaption");
+                out.captions=out.captions && !!cap && cap.getAttribute("data-mode")===m && b.classList.contains("active");
+              });
+              return JSON.stringify(out);
+            })()'''))
+            check('mail modes switch the table (row / recipients / recipient)',
+                  modes['opts'] == ['row','recipients','recipient'] and modes['captions']
+                  and modes['row'] > 0 and modes['recipients'] > 0 and modes['recipient'] > 0,
+                  str(modes))
             ev('document.querySelector(\'[data-tab="registry"]\').click()')
             check('registry table = all rows', ev('document.querySelectorAll("#tableWrap tbody tr:not(.grouprow)").length') == strows)
             ev('document.querySelector(\'[data-tab="pairs"]\').click()')
@@ -564,10 +580,11 @@ def main():
                 flt = json.loads(ev('''(function(){
                   document.querySelector('[data-tab="mail"]').click();
                   var row=Array.from(document.querySelectorAll("#tableWrap tbody tr")).find(function(r){
-                    var n=r.querySelector("td.num"), a=r.children[1]&&r.children[1].textContent.trim();
+                    var n=r.querySelector("td.num");
+                    var a=r.children[1]&&r.children[1].firstChild?r.children[1].firstChild.textContent.trim():"";
                     return n && n.textContent.trim()==="1" && a && a!=="(не указан)" && a.length>2;
                   });
-                  var q=row?row.children[1].textContent.trim():"";
+                  var q=row&&row.children[1].firstChild?row.children[1].firstChild.textContent.trim():"";
                   var s=document.getElementById("search");
                   s.value=q; s.dispatchEvent(new Event("input"));
                   return JSON.stringify({q:q,visible:document.querySelectorAll("#tableWrap tbody tr").length});
