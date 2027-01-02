@@ -78,6 +78,10 @@ With data (when registry and archive are found):
 - editable letter modal: opens from a pair, prefilled with recipients/files,
   picks files for a specific recipient, lists all archive files, and builds an
   edited `.eml` whose attachment equals the selected file;
+- mail tab is the default view in one-letter-per-recipient mode: each email
+  address appears in exactly one group;
+- searching recipients/abonents filters the consumer list and the consumer ZIP
+  export contains only the found groups;
 - no JS exceptions during the whole run.
 
 Exit codes: `0` — all checks passed, `1` — some FAIL, `2` — environment problem

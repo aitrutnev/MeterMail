@@ -53,7 +53,7 @@ A single-file, fully local web app (`MeterMail.html`) for the monthly distributi
 
 ## Checks after any change
 1. `python3 tests/test_anonymity.py` — static anonymity audit (RULE 0): emails/domains, serial-like literals, dates, contract/feeder identifiers, app locality. Optional local denylist `docs/anonymity_denylist.txt` (gitignored, never commit) adds names/places/brands.
-2. `python3 tests/run_tests.py` — 54 E2E checks with data (26 structural/core/CSP checks without data): structure, CSP network blocking, period summary, core header/health/EML/override logic, theme and Escape, matching, dashboard, mail with byte-for-byte attachment comparison, editable letter modal and its attachment picker. Data is auto-detected from `data/`; SKIPped when absent.
+2. `python3 tests/run_tests.py` — 58 E2E checks with data (26 structural/core/CSP checks without data): structure, CSP network blocking, period summary, core header/health/EML/override logic, theme and Escape, matching, dashboard, mail with byte-for-byte attachment comparison, editable letter modal and its attachment picker, filtered consumer ZIP export, one-letter-per-recipient grouping. Data is auto-detected from `data/`; SKIPped when absent.
 3. Both must pass with zero violations before a change is considered done. Any RULE 0 hit → revert/fix before reporting.
 
 ## Language convention

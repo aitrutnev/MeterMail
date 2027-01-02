@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from urllib.parse import quote
 from urllib.request import urlopen
 
@@ -422,7 +423,28 @@ def main():
             check('most files matched', matched >= max(1, int(len(files) * 0.9)), str(matched))
             check('period chip: mixed flag matches archive',
                   ev('document.getElementById("chipPeriod").classList.contains("bad")') == mixed_periods)
-            check('default tab is registry', ev('document.querySelector(".tab.active").getAttribute("data-tab")') == 'registry')
+            check('default tab is mail (by consumers)', ev('document.querySelector(".tab.active").getAttribute("data-tab")') == 'mail')
+            check('mail tab shows recipient groups', ev('document.querySelectorAll("#tableWrap tbody tr").length') > 0)
+            per_rec = json.loads(ev('''(function(){
+              var rows=Array.from(document.querySelectorAll("#tableWrap tbody tr"));
+              var seen={}, bad=0, emails=0, multiFile=0;
+              rows.forEach(function(r){
+                var txt=r.children[0]?r.children[0].textContent.trim():"";
+                var em=txt.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/g)||[];
+                if(em.length!==1) bad++;
+                var key=(em[0]||"").toLowerCase();
+                if(key){ if(seen[key]) bad++; seen[key]=1; emails++; }
+                var n=r.querySelector("td.num");
+                if(n && parseInt(n.textContent,10)>1) multiFile++;
+              });
+              var sel=document.getElementById("mailGroupBy");
+              return JSON.stringify({mode:sel?sel.value:"",rows:rows.length,bad:bad,emails:emails,multiFile:multiFile});
+            })()'''))
+            check('default mail mode: one letter per recipient',
+                  per_rec['mode'] == 'recipient' and per_rec['rows'] > 0
+                  and per_rec['bad'] == 0 and per_rec['emails'] == per_rec['rows'],
+                  str(per_rec))
+            ev('document.querySelector(\'[data-tab="registry"]\').click()')
             check('registry table = all rows', ev('document.querySelectorAll("#tableWrap tbody tr:not(.grouprow)").length') == strows)
             ev('document.querySelector(\'[data-tab="pairs"]\').click()')
             check('pairs table = all files', ev('document.querySelectorAll("#tableWrap tbody tr:not(.grouprow)").length') == stfiles)
@@ -538,6 +560,35 @@ def main():
                                  and hashlib.sha256(eatts[0][1]).hexdigest() == hashlib.sha256(open(sel_path, 'rb').read()).hexdigest())
                     check('edited .eml attachment equals selected file', ok_edited,
                           f'{len(eatts)} / {sel_name}')
+                # filtered bulk export: search narrows the mail list and the ZIP
+                flt = json.loads(ev('''(function(){
+                  document.querySelector('[data-tab="mail"]').click();
+                  var row=Array.from(document.querySelectorAll("#tableWrap tbody tr")).find(function(r){
+                    var n=r.querySelector("td.num"), a=r.children[1]&&r.children[1].textContent.trim();
+                    return n && n.textContent.trim()==="1" && a && a!=="(не указан)" && a.length>2;
+                  });
+                  var q=row?row.children[1].textContent.trim():"";
+                  var s=document.getElementById("search");
+                  s.value=q; s.dispatchEvent(new Event("input"));
+                  return JSON.stringify({q:q,visible:document.querySelectorAll("#tableWrap tbody tr").length});
+                })()'''))
+                before_zip = set(os.listdir(dl))
+                ev('document.getElementById("zipGroupsBtn").click()')
+                zpath = None
+                deadline = time.time() + 90
+                while time.time() < deadline and zpath is None:
+                    time.sleep(0.5)
+                    for f in os.listdir(dl):
+                        if f.endswith('.zip') and f not in before_zip:
+                            zpath = os.path.join(dl, f)
+                            break
+                check('filtered consumer ZIP downloaded', zpath is not None and flt['visible'] > 0)
+                if zpath:
+                    with zipfile.ZipFile(zpath) as zf:
+                        names = [n for n in zf.namelist() if n.endswith('.eml')]
+                    check('filtered ZIP contains only found groups',
+                          len(names) == flt['visible'] and len(names) > 0,
+                          f"{len(names)} vs {flt['visible']} ({flt['q'][:40]})")
         else:
             print('SKIP: data (registry/archive) not found — data checks skipped')
 
